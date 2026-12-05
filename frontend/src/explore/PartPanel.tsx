@@ -6,7 +6,7 @@ import type { PartName } from '../data/parts';
 import type { Level } from '../types/api';
 import { ASSEMBLY_PARTS, getCachedCatalog, getVariantModels } from '../three/catalog';
 import FlyLink from '../workspace/FlyLink';
-import { journeyPath } from '../workspace/journeys';
+import { MAIN_JOURNEY_PATH, PART_POINT } from '../workspace/partPoints';
 
 /**
   * Explore side panel (Max). Reads selectedPart from the store and shows the part's
@@ -55,8 +55,8 @@ function IdlePanel() {
     <div className="flex h-full flex-col">
       <h2 className="font-heading text-2xl text-text">Pick a part</h2>
       <p className="mt-2 font-ui text-sm leading-relaxed text-text-muted">
-        Click a part on the model or pick it from the list. Drag to rotate the scene and
-        scroll to zoom in.
+        Click a part on the model or pick it from the list. Drag to rotate the scene; pinch or
+        use + / − to zoom.
       </p>
       <ul className="mt-6 border-b border-border" aria-label="Computer parts">
         {ASSEMBLY_PARTS.map((part) => (
@@ -78,6 +78,10 @@ function IdlePanel() {
           </li>
         ))}
       </ul>
+      {/* The /app "down" button is inactive on purpose: the main journey is entered here. */}
+      <FlyLink to={MAIN_JOURNEY_PATH} className="mt-6 w-full">
+        Follow your text through the computer
+      </FlyLink>
     </div>
   );
 }
@@ -197,12 +201,15 @@ function SelectedPanel({ part }: { part: PartName }) {
 
       </div>
 
-      {/* Way out of the panel: this part's own journey, in the row under the PC. */}
-      <footer className="border-t border-border p-4">
-        <FlyLink to={journeyPath(part)} className="w-full">
-          Show the journey
-        </FlyLink>
-      </footer>
+      {/* Way out of the panel: the part's own point (README: Entering a part from the 3D
+          model). Parts without a point of their own have no way out here. */}
+      {PART_POINT[part] && (
+        <footer className="border-t border-border p-4">
+          <FlyLink to={PART_POINT[part]} className="w-full">
+            Go to component
+          </FlyLink>
+        </footer>
+      )}
     </>
   );
 }
@@ -211,7 +218,7 @@ export default function PartPanel() {
   const selectedPart = useAppStore((s) => s.selectedPart);
 
   return (
-    <aside className="absolute right-4 top-4 bottom-4 flex w-[360px] flex-col overflow-hidden glass rounded-xl">
+    <aside className="absolute right-[188px] top-4 bottom-4 flex w-[360px] flex-col overflow-hidden glass rounded-xl">
       {selectedPart ? (
         <SelectedPanel part={selectedPart} />
       ) : (

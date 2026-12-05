@@ -44,10 +44,10 @@ export default function SimulationStep() {
 
   // Left arrow inactive on step 1; the right one on the last step → summary.
   const goPrev = useCallback(() => {
-    if (index > 1) navigate(`/simulation/step/${index - 1}`);
+    if (index > 1) navigate(`/main-journey/step/${index - 1}`);
   }, [index, navigate]);
   const goNext = useCallback(() => {
-    navigate(index < TOTAL ? `/simulation/step/${index + 1}` : '/simulation/done');
+    navigate(index < TOTAL ? `/main-journey/step/${index + 1}` : '/main-journey/done');
   }, [index, navigate]);
 
   useEffect(() => {
@@ -66,11 +66,11 @@ export default function SimulationStep() {
   }, [valid, goNext, goPrev]);
 
   // Arriving without data (e.g. after a refresh) → back to the start.
-  if (!valid) return <Navigate to="/simulation" replace />;
+  if (!valid) return <Navigate to="/main-journey" replace />;
 
   const meta = stepMeta[index - 1];
   const step = response!.steps.find((s) => s.id === meta.id);
-  if (!step) return <Navigate to="/simulation" replace />;
+  if (!step) return <Navigate to="/main-journey" replace />;
 
   return (
     <SimShell
@@ -78,7 +78,7 @@ export default function SimulationStep() {
       meta={meta}
       onPrev={goPrev}
       onNext={goNext}
-      onSelect={(target) => navigate(`/simulation/step/${target}`)}
+      onSelect={(target) => navigate(`/main-journey/step/${target}`)}
     >
       {renderView(step, meta)}
     </SimShell>

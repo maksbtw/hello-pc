@@ -15,7 +15,7 @@ export function Start() {
       <div className="relative h-full">
         <h1 className="sr-only">See how a computer really works</h1>
         <HeroPaperRender>
-          <PaperLink to="/tour" label="Next" className="bottom-[8%] left-[6%]" />
+          <PaperLink to="/about" label="Next" className="bottom-[8%] left-[6%]" />
         </HeroPaperRender>
       </div>
     );
@@ -23,7 +23,7 @@ export function Start() {
   if (HERO === 'retro') {
     return (
       <div className="relative h-full">
-        <HeroRetro to="/tour" />
+        <HeroRetro to="/about" />
       </div>
     );
   }
@@ -38,7 +38,7 @@ export function Start() {
           Take a computer apart in 3D and follow your text on its way: from the key all the way to
           the pixels on the screen.
         </p>
-        <FlyLink to="/tour" variant="key" className="mt-10">
+        <FlyLink to="/about" variant="key" className="mt-10">
           Next
         </FlyLink>
       </div>

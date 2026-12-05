@@ -64,7 +64,7 @@ export default function SimulationEntry() {
       setStatus('on');
       window.setTimeout(() => {
         setLeaving(true);
-        window.setTimeout(() => navigate('/simulation/step/1'), EXIT_MS);
+        window.setTimeout(() => navigate('/main-journey/step/1'), EXIT_MS);
       }, ON_HOLD_MS);
     }, wait);
   }

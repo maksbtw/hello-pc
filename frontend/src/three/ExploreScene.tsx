@@ -347,6 +347,42 @@ function VariantRow() {
   );
 }
 
+const ZOOM_EVENT = 'explore:zoom';
+const MIN_DISTANCE = 0.1;
+const MAX_DISTANCE = 2.5;
+
+/** Zoom the explore camera: factor < 1 moves in, > 1 moves out. Callable from outside the Canvas. */
+export function zoomExplore(factor: number) {
+  window.dispatchEvent(new CustomEvent<number>(ZOOM_EVENT, { detail: factor }));
+}
+
+/** Applies zoomExplore() requests: scales the camera's distance to the orbit target. */
+function ZoomBridge() {
+  const camera = useThree((s) => s.camera);
+  const controls = useThree((s) => s.controls) as OrbitLike | null;
+  useEffect(() => {
+    const onZoom = (e: Event) => {
+      if (!controls) return;
+      const factor = (e as CustomEvent<number>).detail;
+      const offset = camera.position.clone().sub(controls.target);
+      const dist = THREE.MathUtils.clamp(offset.length() * factor, MIN_DISTANCE, MAX_DISTANCE);
+      const to = controls.target.clone().add(offset.setLength(dist));
+      gsap.to(camera.position, {
+        x: to.x,
+        y: to.y,
+        z: to.z,
+        duration: 0.25,
+        ease: 'power2.out',
+        overwrite: true,
+        onUpdate: () => controls.update(),
+      });
+    };
+    window.addEventListener(ZOOM_EVENT, onZoom);
+    return () => window.removeEventListener(ZOOM_EVENT, onZoom);
+  }, [camera, controls]);
+  return null;
+}
+
 // The minimal OrbitControls interface the rig needs.
 type OrbitLike = { target: THREE.Vector3; update: () => void };
 
@@ -520,12 +556,16 @@ export default function ExploreScene() {
         <GroundShadow />
       </Suspense>
 
+      <ZoomBridge />
       <OrbitControls
         makeDefault
         target={SCENE_TARGET}
         enablePan={false}
-        minDistance={0.1}
-        maxDistance={2.5}
+        // The wheel belongs to the table (scroll = camera, see useScrollNav). Zoom is a
+        // pinch or the +/- buttons, both through ZoomBridge.
+        enableZoom={false}
+        minDistance={MIN_DISTANCE}
+        maxDistance={MAX_DISTANCE}
         // 135° = horizontal (90°) + 45° from below. No limit at the top.
         maxPolarAngle={(3 * Math.PI) / 4}
       />

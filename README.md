@@ -44,15 +44,17 @@ A fixed camera flies between them; nothing reloads. Points are grouped into logi
 
 Movement is split in two:
 
-- **Vertical = navigation buttons.** Each point shows up to three buttons (top-right):
-  - **up** → the point one level above,
-  - **down** → the point one level below,
-  - **center** → always back to `/app` (the 3D computer).
-
-  There is **no "forward" button**: going deeper is driven by the content of each point, not by a generic next.
-- **Horizontal / into a zone = content.** From `/app` the 3D model leads into the first row of
-  **components** and **peripherals**. The second row (`/hdd`, `/cpu-text-as-number`) is reached with
-  arrows in the content of the first-row point above it.
+- **Vertical = scroll.** The wheel / trackpad, ↑ ↓ and PageUp/PageDown fly the camera within the
+  current column only: **down = deeper, up = back out**. Landing: `/start` → `/about` → `/app`.
+  A component column: row 1 ↔ row 2, and up from row 1 returns to `/app`. In `/main-journey`
+  scrolling walks the steps. Long content scrolls natively first; only a new gesture at its edge flies on.
+- **Horizontal / into a zone = content only.** From `/app` the 3D model (or its panel) leads into
+  the first row of **components** and **peripherals**. Neither scroll nor the content moves sideways
+  between columns: to change part you go back to `/app` (or jump with the map).
+- **HUD (top-right):** a small map of the table with "you are here" and what scrolling does from
+  here (↑ / ↓ targets). On hover it grows to half the screen with each point named in its place;
+  clicking a point flies there. Right under it, a separate **"to the computer"** button.
+- On `/app` the wheel belongs to the table too, so the 3D model zooms with a pinch or +/− buttons.
 
 ### Entering a part from the 3D model
 
@@ -62,9 +64,9 @@ travel to the part's point.
 
 ### Per-point UI config ("point settings")
 
-Shared UI repeats on every point: the navigation buttons and other common elements. Each point
+Shared UI repeats on every point: the scroll targets, the HUD and other common elements. Each point
 therefore carries a **declarative config** stating, for every shared element, whether it is active,
-where it leads, and what label it shows. The nav buttons are the first case of this; the same config
+where it leads, and what label it shows. The scroll targets (`nav`) are the first case of this; the same config
 holds the other repeating UI elements, so they stay consistent across points and are defined in one
 place per point.
 

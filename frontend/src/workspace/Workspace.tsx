@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Route, Routes, useLocation, type Location } from 'react-router-dom';
-import { POINTS, pointFor, type Point } from './points';
+import { POINTS, navFor, pointFor, type Point } from './points';
 import {
   bgPosition,
   cameraTransform,
@@ -12,6 +12,8 @@ import {
 } from './geometry';
 import NotFound from '../points/NotFound';
 import MatDecals from './MatDecals';
+import MapHud from './MapHud';
+import { useScrollNav } from './useScrollNav';
 import { makeMatTileDataUrl, MAT_TILE_PX } from './matTile';
 import './workspace.css';
 
@@ -160,6 +162,22 @@ export default function Workspace() {
     : [[settled, target === settled ? location : settledLocation.current]];
   const camera = flight ? flight.from.pos : settled.pos;
 
+  // Scroll / ↑↓ fly within the current column. Off from the moment the URL points
+  // elsewhere until landing (incl. the render before the flight is planned), and on an
+  // unknown URL.
+  useScrollNav(
+    rootRef,
+    !flight && target && target === settled ? navFor(target, location.pathname) : null,
+  );
+
+  // The HUD already shows where you're going, so it doesn't lag behind the flight.
+  const hudPoint = flight?.to ?? target ?? settled;
+  const hudPath = flight
+    ? flight.toLocation.pathname
+    : target
+      ? location.pathname
+      : settledLocation.current.pathname;
+
   return (
     <div
       ref={rootRef}
@@ -201,6 +219,7 @@ export default function Workspace() {
           </Cell>
         ))}
       </div>
+      <MapHud current={hudPoint} path={hudPath} nav={navFor(hudPoint, hudPath)} />
       {!target && <NotFound />}
     </div>
   );
