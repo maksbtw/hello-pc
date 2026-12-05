@@ -24,84 +24,152 @@
   position: absolute;
 }
 
-/* --- PaperLink: a link printed on the sheet --- */
+/* --- PaperLink: a word written on the sheet by hand --- */
 .paper-link {
   position: absolute;
-  display: block;
+  display: inline-block;
+  padding: 0.15em 0.3em 0.25em;
   pointer-events: auto; /* the sheet itself ignores the pointer */
   outline: none;
   -webkit-tap-highlight-color: transparent;
-  --ink: rgb(232 246 250 / 0.7);
-  --ink-hi: rgb(240 250 252 / 0.95);
-}
-.paper-link svg {
-  display: block;
-  overflow: visible;
-}
-.pl-print {
-  fill: none;
-  stroke: var(--ink);
-  filter: blur(0.25px); /* ink sits slightly into the paper */
-  transition: stroke 0.2s;
+  --ink: rgb(236 246 250 / 0.8);
+  --ink-hi: rgb(244 251 252 / 0.97);
+  --hand: 'Architects Daughter', cursive;
+  --hand-size: 38px;
+  color: var(--ink);
+  filter: url(#chalk);
+  transition: color 0.2s;
 }
 .pl-word {
-  font-family: 'Azeret Mono Variable', monospace;
-  font-size: 21px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  fill: var(--ink);
-  filter: blur(0.25px);
-  transition: fill 0.2s;
+  display: block;
+  font-family: var(--hand);
+  font-size: var(--hand-size);
+  line-height: 1;
+  letter-spacing: 0.02em;
 }
-.paper-link:hover .pl-print,
-.paper-link:focus-visible .pl-print {
-  stroke: var(--ink-hi);
-}
-.paper-link:hover .pl-word,
-.paper-link:focus-visible .pl-word {
-  fill: var(--ink-hi);
+.paper-link:hover,
+.paper-link:focus-visible {
+  color: var(--ink-hi);
 }
 
-/* the pencil loop: drawn round on hover/focus, fades (not undrawn) on leave */
+/* the pencil loop: drawn round on hover/focus, runs back the way it came on leave */
 .pl-loop {
+  position: absolute;
+  top: -0.8em;
+  left: -1.05em;
+  width: calc(100% + 2.1em);
+  height: calc(100% + 1.45em);
+  overflow: visible;
+}
+.pl-loop path {
   fill: none;
-  stroke: rgb(248 252 250 / 0.92);
+  stroke: var(--ink-hi);
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  opacity: 0;
-  filter: drop-shadow(0 0 0.6px rgb(255 255 255 / 0.5));
+  opacity: 0; /* hides the round cap's dot once fully undrawn */
   transition:
-    opacity 0.25s ease-out,
-    stroke-dashoffset 0s linear 0.25s;
+    stroke-dashoffset 0.45s cubic-bezier(0.55, 0.05, 0.3, 1),
+    opacity 0s linear 0.45s,
+    stroke-width 0.1s;
 }
-.paper-link:hover .pl-loop,
-.paper-link:focus-visible .pl-loop {
+.paper-link:hover .pl-loop path,
+.paper-link:focus-visible .pl-loop path,
+.paper-link:active .pl-loop path,
+.paper-link[data-pressed] .pl-loop path {
   opacity: 1;
   stroke-dashoffset: 0;
   transition:
+    stroke-dashoffset 0.55s cubic-bezier(0.55, 0.05, 0.3, 1),
     opacity 0s,
-    stroke-dashoffset 0.55s cubic-bezier(0.55, 0.05, 0.3, 1);
+    stroke-width 0.1s;
 }
-
-/* press: the box gets hatched in */
-.pl-hatch {
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-.paper-link:active .pl-hatch,
-.paper-link[data-pressed] .pl-hatch {
-  opacity: 1;
-  transition: opacity 0.06s;
+/* press: the pencil bears down */
+.paper-link:active .pl-loop path,
+.paper-link[data-pressed] .pl-loop path {
+  stroke-width: 3.6;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pl-loop,
-  .paper-link:hover .pl-loop,
-  .paper-link:focus-visible .pl-loop {
+  .pl-loop path,
+  .paper-link:hover .pl-loop path,
+  .paper-link:focus-visible .pl-loop path {
     transition: opacity 0.15s;
   }
+  .paper-link:not(:hover):not(:focus-visible) .pl-loop path {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* --- PcDrawing: the PC, built in the same pencil --- */
+.pc-drawing {
+  position: absolute;
+  display: block;
+  overflow: visible;
+  color: rgb(236 246 250 / 0.85);
+  filter: url(#chalk);
+  pointer-events: none;
+  user-select: none;
+}
+.pcd-ink {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pcd-text {
+  fill: currentColor;
+  stroke: none;
+  font-family: 'Architects Daughter', cursive;
+}
+/* hovering a part: everything else goes faint, like lines half rubbed out */
+.pcd-dim {
+  transition: opacity 0.35s ease-out;
+}
+.pc-drawing[data-focus] .pcd-dim {
+  opacity: 0.26;
+  transition-duration: 0.25s;
+}
+/* the hovered part's hidden edges, dashed as a draftsman marks them */
+.pcd-hidden {
+  opacity: 0.6;
+}
+.pcd-hidden path {
+  stroke-width: 0.9;
+  stroke-dasharray: 6 5;
+}
+/* the note written beside a hovered part, in the hand of the sheet's Next */
+.pcd-note {
+  color: rgb(236 246 250 / 0.85);
+}
+.pcd-note text {
+  fill: currentColor;
+  font-family: 'Architects Daughter', cursive;
+  letter-spacing: 0.02em;
+}
+.pcd-note [data-body] {
+  opacity: 0.8;
+}
+.pcd-note [data-leader] {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+}
+.pcd-note [data-dot] {
+  fill: currentColor;
+  opacity: 0;
+}
+/* hover targets: one per part, live once the PC is built */
+.pcd-hit {
+  fill: transparent;
+  stroke: none;
+  pointer-events: none;
+}
+.pc-drawing[data-hover] .pcd-hit {
+  pointer-events: all;
 }
 
 /* --- HeroPaperRender: the sheet, still or live --- */

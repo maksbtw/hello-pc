@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import meta from './hero-paper.json';
 import './heroPaper.css';
+import { SheetReady } from './sheetReady';
 
 /**
  * Hero: the cyanotype sheet lying on the cutting mat (src/three/paper/sheet.ts). It arrives
@@ -112,7 +113,9 @@ export default function HeroPaperRender({ children }: { children?: ReactNode }) 
   const [shown, setShown] = useState(false); // the still is ready: show mat and sheet together
   const [live, setLive] = useState(() => !!scene); // the WebGL scene has taken over from the still
   const [failed, setFailed] = useState(false);
+  const [rolled, setRolled] = useState(() => !!scene && scene.paper.roll >= 1);
   const useScene = !reduced && !failed;
+  const ready = useScene ? rolled : shown;
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -145,6 +148,7 @@ export default function HeroPaperRender({ children }: { children?: ReactNode }) 
         scene.paper.setRoll(1);
         scene.paper.render();
       }
+      setRolled(true);
       return;
     }
     assets ??= loadAssets(); // downloads may run while the camera flies in
@@ -161,6 +165,7 @@ export default function HeroPaperRender({ children }: { children?: ReactNode }) 
           s.paper.setRoll(easeInOut(u));
           s.paper.render();
           if (u < 1) raf = requestAnimationFrame(tick);
+          else setRolled(true);
         };
         raf = requestAnimationFrame(tick);
       } catch (err) {
@@ -193,7 +198,7 @@ export default function HeroPaperRender({ children }: { children?: ReactNode }) 
           )}
           <div ref={slotRef} className="hpr-slot" />
           <div className="hp-content" style={{ ...lay.content, transform: `rotate(${-meta.tilt}deg)` }}>
-            {children}
+            <SheetReady.Provider value={ready}>{children}</SheetReady.Provider>
           </div>
         </>
       )}
