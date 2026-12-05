@@ -64,12 +64,10 @@
     },
     "Monitor": {
       "partId": "Monitor",
-      "note": "IPS and OLED share an illustrative enclosure. Refresh rate is metadata, not a geometric difference.",
+      "note": "Refresh rate is metadata, not a geometric difference.",
       "variants": [
         {"id": "ips-60", "label": "IPS 60 Hz", "model": "monitor-ips.glb", "panel": "IPS", "refreshRateHz": 60},
-        {"id": "ips-144", "label": "IPS 144 Hz", "model": "monitor-ips.glb", "panel": "IPS", "refreshRateHz": 144},
-        {"id": "oled-60", "label": "OLED 60 Hz", "model": "monitor-oled.glb", "panel": "OLED", "refreshRateHz": 60},
-        {"id": "oled-144", "label": "OLED 144 Hz", "model": "monitor-oled.glb", "panel": "OLED", "refreshRateHz": 144}
+        {"id": "ips-144", "label": "IPS 144 Hz", "model": "monitor-ips.glb", "panel": "IPS", "refreshRateHz": 144}
       ]
     }
   }

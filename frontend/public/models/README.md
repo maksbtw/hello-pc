@@ -21,6 +21,13 @@ untextured source exists, then `npm run models:optimize <file>`.
 | `cpu.glb` (assembly) | `texture_cpu.py` | `pc-original.blend` | 30 → 201 KB |
 | `cpu-mobile.glb`, `cpu-server.glb`, `gpu-integrated.glb` | `texture_cpu.py` | `supplementary-master.blend` | 45 → 105, 58 → 224, 47 → 108 KB |
 | `gpu.glb` (assembly) | `texture_gpu.py` | `pc-original.blend` | 151 → 174 KB |
+| `motherboard.glb` (assembly), `motherboard-micro-atx.glb`, `motherboard-mini-itx.glb` | `texture_motherboard.py` | `pc-original.blend`, `supplementary-master.blend` | 184 → 383, 201 → 365, 144 → 220 KB |
+| `ram.glb` (assembly) | `texture_ram_generic.py` | `pc-original.blend` | 53 → 85 KB |
+| `psu.glb` (assembly) | `texture_psu.py` | `pc-original.blend` | 48 → 103 KB |
+| `cooler.glb` (assembly) | `texture_cooler.py` | `pc-original.blend` | 74 → 98 KB |
+| `pc-case.glb` (assembly) | `texture_case.py` | `pc-original.blend` | 120 → 196 KB |
+| `hdd.glb` | `texture_hdd.py` | `supplementary-master.blend` | 57 → 96 KB |
+| `monitor-ips.glb` | `texture_monitor.py` | `supplementary-master.blend` | 62 → 92 KB |
 
 Assembly parts keep their exact bounds (checked against `assembly-manifest.json`). The GPU
 fan rotors stay separate nodes with their pivot as the node translation. LGA packages
@@ -55,7 +62,6 @@ keep matching. See `frontend/tools/models/optimize.mjs`.
 | Motherboard | microATX | `motherboard-micro-atx.glb` | new |
 | Motherboard | Mini-ITX | `motherboard-mini-itx.glb` | new |
 | Monitor | IPS | `monitor-ips.glb` | new |
-| Monitor | OLED | `monitor-oled.glb` | new |
 | Power supply | default | `psu.glb` | supplied set |
 | Case | default | `pc-case.glb` | supplied set |
 | Cooler | default | `cooler.glb` | supplied set |
@@ -64,7 +70,7 @@ keep matching. See `frontend/tools/models/optimize.mjs`.
 arbitrarily assign it DDR4 or DDR5. The separate DDR4/DDR5 models are for the Demo
 inspector.
 
-The IPS and OLED monitors share an illustrative housing. The **60 and 144 Hz** variants
+The site shows one monitor (IPS), with an illustrative housing. The **60 and 144 Hz** variants
 are described in `catalog.json` as parameters, with no artificial geometry differences.
 This is not a cross-section of the panel or a refresh-rate demo.
 
@@ -73,8 +79,8 @@ mouse in this set.** The README lists no extra types for the case, power supply 
 
 ## Hooking up to the Demo
 
-- `catalog.json` maps `partId` and type to a file, including the four panel and Hz
-  combinations.
+- `catalog.json` maps `partId` and type to a file, including the two refresh-rate
+  variants of the monitor.
 - `assembly-manifest.json` describes the eight parts of the assembled PC.
 - `supplementary-manifest.json` holds the bounds, inspection center, triangle count and
   use of each new model.

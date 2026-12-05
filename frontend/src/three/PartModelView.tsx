@@ -28,7 +28,6 @@ const VIEW: Record<string, Vec3> = {
   'gpu.glb': [0.85, -0.6, 0.3],
   // Screens face -Z.
   'monitor-ips.glb': [0.55, 0.2, -1],
-  'monitor-oled.glb': [0.55, 0.2, -1],
 };
 const DEFAULT_VIEW: Vec3 = [0.75, 0.45, 1];
 // Share of the view the model may fill.

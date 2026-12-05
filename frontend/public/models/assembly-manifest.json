@@ -48,7 +48,7 @@
         0.0
       ],
       "triangles": 8980,
-      "draw_calls": 7,
+      "draw_calls": 5,
       "bounds_gltf": [
         [
           -0.11500000208616257,
@@ -62,7 +62,8 @@
         ]
       ],
       "partId": "Case",
-      "usage": "assembly"
+      "usage": "assembly",
+      "textured": true
     },
     "motherboard": {
       "file": "motherboard.glb",
@@ -87,7 +88,8 @@
         ]
       ],
       "partId": "Motherboard",
-      "usage": "assembly"
+      "usage": "assembly",
+      "textured": true
     },
     "gpu": {
       "file": "gpu.glb",
@@ -150,7 +152,7 @@
         0.013
       ],
       "triangles": 3480,
-      "draw_calls": 5,
+      "draw_calls": 4,
       "bounds_gltf": [
         [
           -0.07800000160932541,
@@ -164,7 +166,8 @@
         ]
       ],
       "partId": "RAM",
-      "usage": "assembly"
+      "usage": "assembly",
+      "textured": true
     },
     "ssd": {
       "file": "ssd.glb",
@@ -201,7 +204,7 @@
         0.132
       ],
       "triangles": 3784,
-      "draw_calls": 5,
+      "draw_calls": 4,
       "bounds_gltf": [
         [
           -0.07900000363588333,
@@ -215,7 +218,8 @@
         ]
       ],
       "partId": "PSU",
-      "usage": "assembly"
+      "usage": "assembly",
+      "textured": true
     },
     "cooler": {
       "file": "cooler.glb",
@@ -226,7 +230,7 @@
         0.106
       ],
       "triangles": 5588,
-      "draw_calls": 6,
+      "draw_calls": 5,
       "bounds_gltf": [
         [
           -0.06700000166893005,
@@ -240,7 +244,8 @@
         ]
       ],
       "partId": "Cooler",
-      "usage": "assembly"
+      "usage": "assembly",
+      "textured": true
     }
   }
 }

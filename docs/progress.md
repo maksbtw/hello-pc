@@ -1,6 +1,10 @@
 # Postęp
 
-Aktualizacja: 2026-12-05 (Max)
+Aktualizacja: 2026-12-06 (Max)
+
+## 2026-12-06
+
+7. Tekstury dla pozostałych modeli: płyty główne ATX / microATX / Mini-ITX (ścieżki, przelotki, opisy złączy, tył płyty), RAM w złożonym PC, zasilacz (tabliczka znamionowa, kratka), chłodzenie (pokrywa, końcówki heat pipe), obudowa (tacka z przepustami, filtr), HDD (elektronika, talerz, etykieta) i monitor IPS. Na stronie zostaje jeden monitor: usunięty typ OLED (karta na /monitor, warianty w catalog.json, model i wpis w manifeście). Wymiary części złożenia bez zmian; cały PC ok. 1,35 MB. (Max)
 
 ## 2026-12-05
 
