@@ -4,20 +4,12 @@
   position: absolute;
   inset: 0;
   overflow: clip;
-  /* PROTOTYPE "working surface": a tiling self-healing cutting mat, drawn in CSS so it
-     covers the whole table for ~nothing and slides in sync with the camera. Raw colors
-     here are placeholders — tokenize + reconcile with the PCB palette later. The fine
-     grid is 1 unit (22px), the bold grid 5 units (110px). */
+  /* PROTOTYPE "working surface": a tiling self-healing cutting mat. The grid is now a
+     baked canvas tile (Droga A — see matTile.ts), set as background-image from JS, so the
+     lines are slightly imperfect instead of a flawless CSS grid. The base color is the
+     fallback before the tile is ready. Raw colors are placeholders — tokenize later. */
   background-color: #285a46;
-  background-image:
-    /* bold 5-unit lines */
-    repeating-linear-gradient(0deg, rgba(222, 240, 232, 0.22) 0 1.5px, transparent 1.5px 110px),
-    repeating-linear-gradient(90deg, rgba(222, 240, 232, 0.22) 0 1.5px, transparent 1.5px 110px),
-    /* fine 1-unit lines */
-    repeating-linear-gradient(0deg, rgba(222, 240, 232, 0.09) 0 1px, transparent 1px 22px),
-    repeating-linear-gradient(90deg, rgba(222, 240, 232, 0.09) 0 1px, transparent 1px 22px),
-    /* faint uneven tint so the surface isn't dead flat */
-    repeating-radial-gradient(circle at 30% 40%, rgba(0, 0, 0, 0.05) 0 180px, transparent 180px 360px);
+  background-repeat: repeat;
 }
 
 /* The scattered mess sits in world space (pinned to cells), so it slides with the camera
@@ -38,7 +30,32 @@
 .ws-decal {
   position: absolute;
   line-height: 0;
+  /* Centered on its point and world-aligned. The baked shadow lives here (not on the
+     rotated inner span) so one global light direction holds for every decal. Light is
+     treated as coming from the top (matching the lamp), so shadows fall downward. Static
+     offset = no per-frame cost; it's a cheap stand-in for real contact shadows. */
+  transform: translate(-50%, -50%);
+  /* Soft, tight contact shadow — just enough to lift the object off the mat, not a hard
+     dark halo. Light from the top, so a small downward offset. */
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.28));
+}
+
+/* Surface wear (scratches, scuffs, stains, uneven tone) is *in* the mat, not lying on
+   it, so it casts no shadow. Only real objects (shavings, paper, crumbs) get the filter. */
+.ws-decal.is-flat {
+  filter: none;
+}
+
+.ws-decal-inner {
+  display: inline-block;
+  line-height: 0;
   transform-origin: center;
+}
+
+/* While the camera flies, drop the shadow filter — one less thing to raster mid-flight,
+   and at that speed it's invisible. (Same trick as .glass above.) */
+.ws-root[data-moving] .ws-decal {
+  filter: none;
 }
 
 /* Exactly one cell in size, so translate(%) in the camera transform == cell units. */

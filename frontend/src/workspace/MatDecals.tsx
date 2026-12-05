@@ -38,7 +38,12 @@ type DecalKind =
   | 'dust'
   | 'paper'
   | 'smudge'
-  | 'eraser';
+  | 'eraser'
+  // Heavier surface wear — the non-repeating layer that hides the tile's repetition.
+  | 'scratchDeep'
+  | 'scuff'
+  | 'stain'
+  | 'mottle';
 
 type Decal = {
   kind: DecalKind;
@@ -49,14 +54,23 @@ type Decal = {
   opacity: number;
 };
 
-// Rough weighting: cuts/dust are common on a used mat, paper scraps rare.
+// Objects physically lying on the mat → they cast the baked shadow. Everything else is
+// wear *in* the surface → flat, no shadow.
+const OBJECT_KINDS = new Set<DecalKind>(['shaving', 'paper', 'eraser']);
+const isSurface = (k: DecalKind) => !OBJECT_KINDS.has(k);
+
+// Scatter weighting: light cuts/dust common on a used mat; heavy wear and paper rare.
 const KINDS: DecalKind[] = [
   'cut',
   'cut',
+  'cut',
   'dust',
   'dust',
-  'shaving',
   'smudge',
+  'scratchDeep',
+  'scuff',
+  'stain',
+  'shaving',
   'eraser',
   'coffee',
   'paper',
@@ -64,8 +78,24 @@ const KINDS: DecalKind[] = [
 
 function decalsForCell(x: number, y: number): Decal[] {
   const rnd = rngForCell(x, y);
-  const count = 2 + Math.floor(rnd() * 5); // 2..6
   const out: Decal[] = [];
+
+  // Point 2, part A: 1–2 big soft tone patches so each cell's surface is unevenly lit/worn.
+  // This is the main thing that breaks up the repeating grid tile.
+  const mottles = 1 + Math.floor(rnd() * 2);
+  for (let i = 0; i < mottles; i++) {
+    out.push({
+      kind: 'mottle',
+      leftPct: 15 + rnd() * 70,
+      topPct: 15 + rnd() * 70,
+      rot: rnd() * 360,
+      scale: 2.4 + rnd() * 2.6,
+      opacity: 0.18 + rnd() * 0.25,
+    });
+  }
+
+  // Point 2, part B: scattered mess + wear.
+  const count = 2 + Math.floor(rnd() * 4); // 2..5
   for (let i = 0; i < count; i++) {
     const kind = KINDS[Math.floor(rnd() * KINDS.length)];
     out.push({
@@ -137,8 +167,8 @@ function DecalShape({ kind }: { kind: DecalKind }) {
     case 'smudge':
       return (
         <svg viewBox="0 0 100 50" width={100} height={50}>
-          <ellipse cx="50" cy="25" rx="46" ry="18" fill="rgba(30,30,36,0.16)" />
-          <ellipse cx="42" cy="22" rx="30" ry="11" fill="rgba(30,30,36,0.12)" />
+          <ellipse cx="50" cy="25" rx="46" ry="18" fill="rgba(30,30,36,0.09)" />
+          <ellipse cx="42" cy="22" rx="30" ry="11" fill="rgba(30,30,36,0.07)" />
         </svg>
       );
     case 'eraser': {
@@ -165,6 +195,47 @@ function DecalShape({ kind }: { kind: DecalKind }) {
         </svg>
       );
     }
+    case 'scratchDeep':
+      // A longer blade cut into the mat: dark groove + a thin lighter lip.
+      return (
+        <svg viewBox="0 0 170 12" width={170} height={12}>
+          <path d="M3 7 C40 5 90 8 167 6" fill="none" stroke="rgba(0,0,0,0.2)" strokeWidth="1.2" />
+          <path d="M3 6 C40 4 90 7 167 5" fill="none" stroke="rgba(230,245,238,0.16)" strokeWidth="0.7" />
+        </svg>
+      );
+    case 'scuff':
+      // Abraded patch where the printed grid has rubbed away — soft, desaturated.
+      return (
+        <svg viewBox="0 0 120 70" width={120} height={70}>
+          <ellipse cx="60" cy="35" rx="52" ry="26" fill="rgba(210,225,218,0.08)" />
+          <ellipse cx="50" cy="31" rx="34" ry="16" fill="rgba(210,225,218,0.07)" />
+          <ellipse cx="72" cy="40" rx="22" ry="11" fill="rgba(40,55,48,0.06)" />
+        </svg>
+      );
+    case 'stain':
+      // Irregular darker blotch (glue, ink, dried liquid).
+      return (
+        <svg viewBox="0 0 110 90" width={110} height={90}>
+          <path
+            d="M20 46 C14 26 40 14 60 20 C84 10 100 30 96 50 C104 70 80 86 58 80 C34 88 24 66 20 46 Z"
+            fill="rgba(22,34,28,0.08)"
+          />
+          <path
+            d="M34 46 C32 34 48 28 60 32 C76 28 84 40 80 50 C86 62 70 72 56 68 C42 70 36 58 34 46 Z"
+            fill="rgba(22,34,28,0.06)"
+          />
+        </svg>
+      );
+    case 'mottle':
+      // Big soft tone variation — the main repetition-breaker. Light or dark is chosen by
+      // flipping the fill via a per-instance value isn't needed; low-alpha light reads as
+      // a worn sheen on the dark mat.
+      return (
+        <svg viewBox="0 0 320 220" width={320} height={220}>
+          <ellipse cx="160" cy="110" rx="150" ry="100" fill="rgba(235,245,240,0.05)" />
+          <ellipse cx="135" cy="95" rx="95" ry="62" fill="rgba(5,12,9,0.05)" />
+        </svg>
+      );
     default:
       return null;
   }
@@ -175,17 +246,20 @@ function CellMess({ x, y }: { x: number; y: number }) {
   return (
     <div className="ws-mess" style={cellStyle([x, y])} aria-hidden>
       {decals.map((d, i) => (
+        // Outer span stays world-aligned and carries the baked drop-shadow, so every
+        // decal's shadow falls the same way (one global light) no matter how the decal
+        // itself is rotated. The inner span does the rotation/scale.
         <span
           key={i}
-          className="ws-decal"
-          style={{
-            left: `${d.leftPct}%`,
-            top: `${d.topPct}%`,
-            opacity: d.opacity,
-            transform: `translate(-50%, -50%) rotate(${d.rot}deg) scale(${d.scale})`,
-          }}
+          className={isSurface(d.kind) ? 'ws-decal is-flat' : 'ws-decal'}
+          style={{ left: `${d.leftPct}%`, top: `${d.topPct}%`, opacity: d.opacity }}
         >
-          <DecalShape kind={d.kind} />
+          <span
+            className="ws-decal-inner"
+            style={{ transform: `rotate(${d.rot}deg) scale(${d.scale})` }}
+          >
+            <DecalShape kind={d.kind} />
+          </span>
         </span>
       ))}
     </div>

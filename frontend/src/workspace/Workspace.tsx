@@ -12,6 +12,7 @@ import {
 } from './geometry';
 import NotFound from '../points/NotFound';
 import MatDecals from './MatDecals';
+import { makeMatTileDataUrl, MAT_TILE_PX } from './matTile';
 import './workspace.css';
 
 /**
@@ -38,6 +39,9 @@ export default function Workspace() {
   // Opening a URL directly (or reloading) starts on that point, no animation.
   const [settled, setSettled] = useState<Point>(() => target ?? POINTS[0]);
   const [flight, setFlight] = useState<Flight | null>(null);
+
+  // Baked once: the slightly-imperfect mat grid tile (Droga A). See matTile.ts.
+  const [matTile] = useState(() => makeMatTileDataUrl());
 
   const rootRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
@@ -157,7 +161,16 @@ export default function Workspace() {
   const camera = flight ? flight.from.pos : settled.pos;
 
   return (
-    <div ref={rootRef} className="ws-root" data-moving={flight ? '' : undefined}>
+    <div
+      ref={rootRef}
+      className="ws-root"
+      data-moving={flight ? '' : undefined}
+      style={
+        matTile
+          ? { backgroundImage: `url(${matTile})`, backgroundSize: `${MAT_TILE_PX}px ${MAT_TILE_PX}px` }
+          : undefined
+      }
+    >
       <div ref={worldRef} className="ws-world" style={{ transform: cameraTransform(camera) }}>
         {/* PROTOTYPE: scattered "mess" on the working surface, seeded per cell. */}
         <MatDecals />
