@@ -42,7 +42,7 @@ export default function SimulationStep() {
   const index = Number(n);
   const valid = !!response && Number.isInteger(index) && index >= 1 && index <= TOTAL;
 
-  // Lewa strzałka nieaktywna na kroku 1; prawa na ostatnim → podsumowanie.
+  // Left arrow inactive on step 1; the right one on the last step → summary.
   const goPrev = useCallback(() => {
     if (index > 1) navigate(`/simulation/step/${index - 1}`);
   }, [index, navigate]);
@@ -54,7 +54,7 @@ export default function SimulationStep() {
     if (valid) setCurrentStep(index);
   }, [valid, index, setCurrentStep]);
 
-  // Nawigacja klawiaturą: ← → kroki.
+  // Keyboard navigation: ← → steps.
   useEffect(() => {
     if (!valid) return;
     const onKey = (e: KeyboardEvent) => {
@@ -65,7 +65,7 @@ export default function SimulationStep() {
     return () => window.removeEventListener('keydown', onKey);
   }, [valid, goNext, goPrev]);
 
-  // Wejście bez danych (np. odświeżenie) → powrót na start.
+  // Arriving without data (e.g. after a refresh) → back to the start.
   if (!valid) return <Navigate to="/simulation" replace />;
 
   const meta = stepMeta[index - 1];

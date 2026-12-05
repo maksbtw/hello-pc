@@ -1,7 +1,7 @@
 # Retro lab
 
 Renders the retro computer hero offline: a generic beige desktop case, a CRT monitor and a
-keyboard. All keycaps are white except the 7u space bar, which is the green Dalej key. This
+keyboard. All keycaps are white except the 7u space bar, which is the green Next key. This
 lab isn't part of the app build.
 
 ## Regenerate
@@ -9,7 +9,7 @@ lab isn't part of the app build.
 1. Start the `lab` launch config (`tools/vite.config.ts`) and open http://localhost:5180/retro/.
 2. Click **save**, or run `exportAll()` in the console. That writes:
    - `public/hero/retro.webp`, the whole render with alpha.
-   - `public/hero/retro-key-hover.webp` and `retro-key-down.webp`, the Dalej key pressed
+   - `public/hero/retro-key-hover.webp` and `retro-key-down.webp`, the Next key pressed
      1.4 mm and 3.8 mm.
    - `src/points/hero-retro.json`, which holds the image aspect ratio plus the screen
      opening and the key rect, normalised to the image.

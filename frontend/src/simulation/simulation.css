@@ -1,7 +1,7 @@
-/* Style lokalne trybu Symulacja (Anton). NIE dotyka design systemu —
-   tylko animacje/efekty specyficzne dla tego trybu. */
+/* Local styles for the Simulation mode (Anton). Does NOT touch the design system:
+   only animations/effects specific to this mode. */
 
-/* --- Pasek kroków: tytuł wsuwa się z boku (bez zmiany przezroczystości) --- */
+/* --- Step bar: the title slides in from the side (no opacity change) --- */
 .sim-title-slide {
   animation: title-slide 0.4s cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
@@ -27,7 +27,7 @@
   }
 }
 
-/* --- Przejście między krokami (strzałki / klawiatura) --- */
+/* --- Transition between steps (arrows / keyboard) --- */
 .sim-step-enter {
   animation: step-in 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
@@ -57,8 +57,8 @@
   }
 }
 
-/* --- Przejście: ekran startowy → krok 1 --- */
-/* Ekran wejścia „wciąga się" w światło lampy: fade + lekki zoom + rozmycie. */
+/* --- Transition: start screen → step 1 --- */
+/* The entry screen gets "pulled" into the lamp's light: fade + slight zoom + blur. */
 .sim-entry--leaving {
   animation: sim-entry-out 0.7s cubic-bezier(0.4, 0, 0.2, 1) both;
   pointer-events: none;
@@ -80,7 +80,7 @@
   }
 }
 
-/* Pierwsze wejście w widok kroków (po ekranie startowym) — łagodne wyłonienie. */
+/* First entry into the step view (after the start screen): a gentle emergence. */
 .sim-shell-enter {
   animation: sim-shell-in 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
@@ -102,8 +102,8 @@
   }
 }
 
-/* --- Lampa (odwzorowana z Figmy, node 9:532) --- */
-/* Wisi w prawej kolumnie, klosz na ~22% wysokości od góry (długi kabel). */
+/* --- Lamp (recreated from Figma, node 9:532) --- */
+/* Hangs in the right column, the shade ~22% of the height from the top (a long cord). */
 .sim-lamp-wrap {
   position: absolute;
   top: 0;
@@ -118,14 +118,14 @@
   align-items: center;
 }
 
-/* długi kabelek → klosz niżej */
+/* long cord → lower shade */
 .sim-lamp-cord {
   width: 2px;
   height: 22vh;
   background: var(--border-subtle);
 }
 
-/* trapezowy klosz (gradient góra→dół) */
+/* trapezoid shade (gradient top→bottom) */
 .sim-lamp-shade {
   /* above the light group, so the bar's top edge tucks under the shade */
   position: relative;
@@ -136,7 +136,7 @@
   clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
 }
 
-/* grupa światła — pasek + stożki (to miga) */
+/* light group: bar + cones (this is what flickers) */
 .sim-lamp-light {
   position: relative;
   display: flex;
@@ -146,17 +146,17 @@
   transition: opacity 0.45s ease;
 }
 
-/* wpisywanie danych → miga jak zepsuta żarówka */
+/* typing → flickers like a broken bulb */
 .sim-lamp--flicker .sim-lamp-light {
   animation: lamp-flicker 1.8s infinite;
 }
 
-/* po wysłaniu → lampa gaśnie stopniowo (0,7 s, jak stygnąca żarówka) */
+/* after sending → the lamp fades out gradually (0.7 s, like a cooling bulb) */
 .sim-lamp--off .sim-lamp-light {
   animation: lamp-dim-out 0.7s cubic-bezier(0.55, 0, 0.3, 1) forwards;
 }
 
-/* potem zapala się i świeci równo (powolne rozjaśnienie 0,6 s) */
+/* then lights up and shines steadily (a slow 0.6 s brighten) */
 .sim-lamp--on .sim-lamp-light {
   animation: lamp-rise-in 0.6s ease forwards;
 }
@@ -179,7 +179,7 @@
   }
 }
 
-/* świecący pasek (żarówka) */
+/* glowing bar (the bulb) */
 .sim-lamp-bar {
   position: relative;
   z-index: 3;
@@ -191,10 +191,10 @@
   box-shadow: 0 0 30px 10px rgb(var(--lamp-rgb) / 0.55);
 }
 
-/* snop światła — wychodzi z CAŁEJ szerokości paska (nie z punktu).
-   Góra snopu = szerokość żarówki, rozszerza się w dół.
-   Pionowo: jasno u góry → zanik w dół.
-   Poziomo: płynny dzwon (jasny środek → miękkie boki), bez plateau i linii. */
+/* beam of light: comes from the WHOLE width of the bar (not a point).
+   The top of the beam = the bulb's width, widening downward.
+   Vertically: bright at the top → fading downward.
+   Horizontally: a smooth bell (bright middle → soft sides), no plateau or lines. */
 .sim-lamp-beam {
   position: absolute;
   top: 2px;
@@ -214,9 +214,9 @@
   filter: blur(14px);
 }
 
-/* ===== Efekty „wow" dużych grafik kroków ===== */
+/* ===== "Wow" effects for the large step graphics ===== */
 
-/* pulsujący blask (aktywna instrukcja CPU, zapalony piksel) */
+/* pulsing glow (active CPU instruction, lit pixel) */
 .sim-glow {
   animation: sim-glow 1.6s ease-in-out infinite;
 }
@@ -230,7 +230,7 @@
   }
 }
 
-/* wejście kaskadą (wiersze/komórki — animation-delay ustawiany inline) */
+/* cascading entrance (rows/cells; animation-delay set inline) */
 .sim-rise {
   opacity: 0;
   animation: sim-rise 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
@@ -246,7 +246,7 @@
   }
 }
 
-/* pojedynczy „zapłon" komórki/piksela (skok jasności, delay inline) */
+/* a single cell/pixel "ignition" (brightness jump, delay inline) */
 .sim-pop {
   opacity: 0;
   animation: sim-pop 0.4s ease-out forwards;
@@ -266,7 +266,7 @@
   }
 }
 
-/* migający kursor „drukowania" na monitorze */
+/* blinking "printing" cursor on the monitor */
 .sim-cursor {
   animation: sim-cursor 1s step-end infinite;
 }
@@ -281,7 +281,7 @@
   }
 }
 
-/* przepływ kolorów (monitor) — obrót barw pikseli */
+/* color flow (monitor): pixel hue rotation */
 .sim-hue {
   animation: sim-hue 5s linear infinite;
 }
@@ -291,7 +291,7 @@
   }
 }
 
-/* animowany gradient (gładki kolorowy tekst na monitorze) */
+/* animated gradient (smooth colored text on the monitor) */
 .sim-gradient {
   background-size: 220% 100%;
   animation: sim-gradient 4s linear infinite;
@@ -302,7 +302,7 @@
   }
 }
 
-/* "teraz" marker — pulsing accent glow */
+/* "now" marker — pulsing accent glow */
 .sim-now {
   animation: sim-now 1.8s ease-in-out infinite;
 }
@@ -316,7 +316,7 @@
   }
 }
 
-/* „pop" bez przeskalowania >1 (nie powoduje poziomego przepełnienia/scrolla) */
+/* a "pop" without scaling >1 (no horizontal overflow/scroll) */
 .sim-pop-flat {
   opacity: 0;
   animation: sim-pop-flat 0.4s ease-out forwards;
@@ -332,7 +332,7 @@
   }
 }
 
-/* obracające się bity (0↔1) — subtelny flip */
+/* rotating bits (0↔1): a subtle flip */
 .sim-bit {
   display: inline-block;
   animation: sim-bit 0.6s ease-out both;
@@ -348,7 +348,7 @@
   }
 }
 
-/* monitor włącza się: rozjaśnienie + delikatny rozbłysk */
+/* monitor turns on: brightening + a gentle flash */
 .sim-screen-on {
   animation: sim-screen-on 1.1s ease-out both;
 }
@@ -371,7 +371,7 @@
   }
 }
 
-/* linia skanująca przesuwa się po ekranie */
+/* a scan line moves across the screen */
 .sim-scanline {
   position: absolute;
   left: 0;
@@ -390,7 +390,7 @@
   }
 }
 
-/* tekst na ekranie pojawia się z poświatą */
+/* text on the screen appears with a glow */
 .sim-screen-text {
   animation: sim-screen-text 0.9s 0.5s ease both;
 }

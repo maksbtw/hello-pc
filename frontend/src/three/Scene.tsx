@@ -6,21 +6,21 @@ import * as THREE from 'three';
 import { THEME } from '../theme';
 
 /**
- * Pojedynczy obracalny viewer modelu (.glb).
- * Każdy model jest wyśrodkowany do własnego środka geometrii (pivot w origin)
- * i znormalizowany do wspólnego rozmiaru → obrót leci wokół środka modelu,
- * a kadr jest identyczny dla każdego kroku. Tylko obracanie (bez zoomu/pana).
+  * A single rotatable model viewer (.glb).
+  * Each model is centered on its own geometric center (pivot at the origin)
+  * and normalized to a shared size → it rotates round the model's center,
+  * and the framing is the same for every step. Rotation only (no zoom/pan).
  */
 
-// Do jakiego maks. wymiaru skalujemy każdy model (jednostki sceny).
+// The largest dimension we scale each model to (scene units).
 const TARGET_SIZE = 2.1;
-// Stała pozycja kamery (widok 3/4 od przodu-góry).
+// Fixed camera position (a 3/4 view from the front and above).
 const CAM: [number, number, number] = [2, 1.4, 2.4];
 
 function LoadingScreen() {
   return (
     <Html center>
-      <div className="font-mono text-sm text-text-muted">Ładowanie modelu…</div>
+      <div className="font-mono text-sm text-text-muted">Loading model…</div>
     </Html>
   );
 }
@@ -34,7 +34,7 @@ function PlaceholderMesh() {
   );
 }
 
-/** Wczytuje model, wyśrodkowuje go do origin i normalizuje rozmiar. */
+/** Loads the model, centers it on the origin and normalizes its size. */
 function CenteredModel({ url, rotation }: { url: string; rotation: [number, number, number] }) {
   const { scene } = useGLTF(url);
 
@@ -45,13 +45,13 @@ function CenteredModel({ url, rotation }: { url: string; rotation: [number, numb
     const size = box.getSize(new THREE.Vector3());
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
     const s = TARGET_SIZE / maxDim;
-    // Po przeskalowaniu środek bbox ląduje dokładnie w (0,0,0).
+    // After scaling, the bbox center lands exactly at (0,0,0).
     clone.scale.setScalar(s);
     clone.position.set(-center.x * s, -center.y * s, -center.z * s);
     return clone;
   }, [scene]);
 
-  // rotation na grupie zewnętrznej → obrót wokół origin = środka modelu.
+  // rotation on the outer group → rotates round the origin = the model's center.
   return (
     <group rotation={rotation}>
       <primitive object={obj} />
@@ -59,10 +59,10 @@ function CenteredModel({ url, rotation }: { url: string; rotation: [number, numb
   );
 }
 
-/** Widok domyślny: pozycja kamery + punkt patrzenia (target). */
+/** Default view: camera position + look-at point (target). */
 export type View = { camera: [number, number, number]; target: [number, number, number] };
 
-/** Przy zmianie modelu ustawia kamerę i target na widok domyślny danego modelu. */
+/** When the model changes, sets the camera and target to that model's default view. */
 function ViewReset({ dep, view }: { dep: string; view?: View }) {
   const camera = useThree((s) => s.camera);
   const controls = useThree((s) => s.controls) as
@@ -81,7 +81,7 @@ function ViewReset({ dep, view }: { dep: string; view?: View }) {
   return null;
 }
 
-/** Debug: wystawia window.pcView() → bieżąca pozycja kamery + target + model. */
+/** Debug: exposes window.pcView() → current camera position + target + model. */
 function DebugView({ modelUrl }: { modelUrl: string }) {
   const camera = useThree((s) => s.camera);
   const controls = useThree((s) => s.controls) as { target: THREE.Vector3 } | null;
@@ -95,7 +95,7 @@ function DebugView({ modelUrl }: { modelUrl: string }) {
         camera: [r(c.x), r(c.y), r(c.z)] as [number, number, number],
         target: [r(t.x), r(t.y), r(t.z)] as [number, number, number],
       };
-      // Czytelny wydruk + zwrot obiektu (możesz zrobić copy(pcView())).
+      // A readable printout + returns the object (you can copy(pcView())).
       console.log('[pcView]', JSON.stringify(out));
       return out;
     };
@@ -108,18 +108,18 @@ function DebugView({ modelUrl }: { modelUrl: string }) {
 }
 
 export interface SceneProps {
-  /** Ścieżka do .glb w public/models/. Brak → placeholder-bryła. */
+  /** Path to the .glb in public/models/. Missing → a placeholder shape. */
   modelUrl?: string;
-  /** Domyślna orientacja modelu (radiany) — opcjonalna korekta osi modelu. */
+  /** Default model orientation (radians): an optional axis correction. */
   rotation?: [number, number, number];
-  /** Domyślny widok (pozycja kamery + target) dla tego modelu. */
+  /** Default view (camera position + target) for this model. */
   view?: View;
 }
 
 export default function Scene({ modelUrl, rotation = [0, 0, 0], view }: SceneProps) {
   return (
     <Canvas camera={{ position: view?.camera ?? CAM, fov: 45, near: 0.01 }} dpr={[1, 2]}>
-      {/* Oświetlenie offline (materiały PBR bez env-mapy są ciemne). */}
+      {/* Offline lighting (PBR materials without an env map look dark). */}
       <ambientLight intensity={0.9} />
       <directionalLight position={[3, 5, 2]} intensity={2.4} />
       <directionalLight position={[-3, 2, -2]} intensity={1.0} color={THEME.lamp} />
@@ -138,7 +138,7 @@ export default function Scene({ modelUrl, rotation = [0, 0, 0], view }: ScenePro
       <ViewReset dep={modelUrl ?? 'placeholder'} view={view} />
       <DebugView modelUrl={modelUrl ?? 'placeholder'} />
 
-      {/* Tylko obracanie — bez zoomu i przesuwania. */}
+      {/* Rotation only: no zoom or panning. */}
       <OrbitControls makeDefault enableZoom={false} enablePan={false} target={view?.target ?? [0, 0, 0]} />
     </Canvas>
   );

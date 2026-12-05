@@ -6,18 +6,18 @@ import { SkLine } from '../workspace/Skeleton';
 const FEATURES: { icon: LucideIcon; title: string; text: string; soon?: boolean }[] = [
   {
     icon: Boxes,
-    title: 'Eksploruj',
-    text: 'Model 3D komputera. Kliknij część, żeby zobaczyć, co robi i jakie ma rodzaje.',
+    title: 'Explore',
+    text: 'A 3D model of a computer. Click a part to see what it does and what kinds there are.',
   },
   {
     icon: Route,
-    title: 'Podróże',
-    text: 'Wpisz tekst i zobacz, jak przechodzi przez pamięć, procesor i kartę graficzną aż na ekran.',
+    title: 'Journeys',
+    text: 'Type some text and watch it travel through memory, the processor and the graphics card to the screen.',
   },
   {
     icon: BookOpen,
-    title: 'Pojęcia',
-    text: 'Słowniczek: bit, bajt, taktowanie, pamięć podręczna i inne.',
+    title: 'Concepts',
+    text: 'A glossary: bit, byte, clock speed, cache and more.',
     soon: true,
   },
 ];
@@ -27,7 +27,7 @@ export function Tour() {
   return (
     <div className="flex h-full items-center justify-center px-8">
       <div className="w-full max-w-3xl">
-        <h2 className="font-heading text-h2 text-text-bright">Co jest w środku</h2>
+        <h2 className="font-heading text-h2 text-text-bright">What’s inside</h2>
         <ul className="mt-10 border-b border-border">
           {FEATURES.map(({ icon: Icon, title, text, soon }) => (
             <li
@@ -44,7 +44,7 @@ export function Tour() {
                 {title}
                 {soon && (
                   <span className="rounded-pill border border-border-strong px-2 py-0.5 font-ui text-code text-text-dim">
-                    wkrótce
+                    coming soon
                   </span>
                 )}
               </h3>

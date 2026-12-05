@@ -8,8 +8,8 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 /**
  * Retro lab: a generic beige desktop computer (CRT monitor on a desktop case, keyboard in
- * front), rendered for the hero. White keycaps; the space bar is the green "Dalej" key.
- * Exports the render, the Dalej key in its hover/pressed positions, and where the screen
+ * front), rendered for the hero. White keycaps; the space bar is the green "Next" key.
+ * Exports the render, the Next key in its hover/pressed positions, and where the screen
  * and the key land in the image (hero-retro.json), so the page can put live text on the
  * screen and a real link on the key. Units: mm. World: x right, y up, z toward the viewer.
  */
@@ -177,7 +177,7 @@ const onMonitor = (v: THREE.Vector3) => pivot.localToWorld(v.sub(pivot.position)
 
 // ---------- keyboard ----------
 const U = 19.05;
-const DALEJ_D = 1.35; // key depth in u
+const NEXT_D = 1.35; // key depth in u
 const KB = { w: 418, d: 143, z0: caseFront + Number(params.get('kz') ?? 30), back: 32, front: 16 };
 const surfaceY = (z: number) => KB.back - ((KB.back - KB.front) * (z - KB.z0)) / KB.d;
 const slope = Math.atan((KB.back - KB.front) / KB.d);
@@ -204,16 +204,16 @@ function legendTexture(wTop: number, dTop: number, lines: string[], o: { green?:
   c.height = Math.round(dTop * px);
   const g = c.getContext('2d')!;
   if (o.green) {
-    // "Dalej" + a drawn down-arrow, centred
+    // "Next" + a drawn down-arrow, centred
     g.fillStyle = '#eef5f0';
     g.strokeStyle = '#eef5f0';
     const fs = dTop * px * 0.6;
     g.font = `700 ${fs}px "Cabinet Grotesk"`;
     g.textBaseline = 'middle';
-    const tw = g.measureText('Dalej').width;
+    const tw = g.measureText('Next').width;
     const aw = fs * 0.62, gap = fs * 0.32;
     const x0 = (c.width - tw - gap - aw) / 2, cy = c.height / 2 + fs * 0.04;
-    g.fillText('Dalej', x0, cy);
+    g.fillText('Next', x0, cy);
     const ax = x0 + tw + gap + aw / 2;
     g.lineWidth = fs * 0.1;
     g.lineCap = 'round';
@@ -275,7 +275,7 @@ const ROWS: [string, number][][] = [
   [['Tab', 1.5], ['Q', 1], ['W', 1], ['E', 1], ['R', 1], ['T', 1], ['Y', 1], ['U', 1], ['I', 1], ['O', 1], ['P', 1], ['[', 1], [']', 1], ['\\', 1.5]],
   [['Caps Lock', 1.75], ['A', 1], ['S', 1], ['D', 1], ['F', 1], ['G', 1], ['H', 1], ['J', 1], ['K', 1], ['L', 1], [';', 1], ["'", 1], ['Enter', 2.25]],
   [['Shift', 2.25], ['Z', 1], ['X', 1], ['C', 1], ['V', 1], ['B', 1], ['N', 1], ['M', 1], [',', 1], ['.', 1], ['/', 1], ['Shift', 2.75]],
-  [['Ctrl', 1.5], ['', 1], ['Alt', 1.5], ['DALEJ', 7], ['Alt', 1.5], ['', 1], ['Ctrl', 1.5]],
+  [['Ctrl', 1.5], ['', 1], ['Alt', 1.5], ['NEXT', 7], ['Alt', 1.5], ['', 1], ['Ctrl', 1.5]],
 ];
 const ROW_H = [11.5, 10, 9.5, 10, 11];
 const ROW_TILT = [10, 5, 0, -4, -7].map((a) => (a * Math.PI) / 180);
@@ -284,7 +284,7 @@ const rowZ = (r: number) => KB.z0 + 21 + r * U;
 // key well: darker plate under the keys, raised rim around it, both on the deck slope
 {
   const wl = left - 6, wr = left + 19.5 * U + 6;
-  const zf = rowZ(0) - U / 2 - 5, zb = rowZ(4) + (DALEJ_D - 0.5) * U + 5;
+  const zf = rowZ(0) - U / 2 - 5, zb = rowZ(4) + (NEXT_D - 0.5) * U + 5;
   const deck = new THREE.Group();
   const zc = (zf + zb) / 2;
   deck.position.set(0, surfaceY(zc), zc);
@@ -298,7 +298,7 @@ const rowZ = (r: number) => KB.z0 + 21 + r * U;
   rbox(rim, 3.4, wD, 1.4, M.beige, wr + rim / 2, 1.4, 0, deck);
 }
 
-let dalej: THREE.Group | null = null;
+let nextKey: THREE.Group | null = null;
 const place = (cap: THREE.Group, x: number, zc: number, tilt: number) => {
   cap.position.set(x, surfaceY(zc) - 2.5, zc);
   cap.rotation.x = tilt + slope;
@@ -311,11 +311,11 @@ ROWS.forEach((row, r) => {
       x += wu * U;
       continue;
     }
-    const isDalej = label === 'DALEJ';
+    const isNext = label === 'NEXT';
     const small = label.length > 1 && !/^[0-9]$/.test(label);
-    const cap = keycap(wu, isDalej ? DALEJ_D : 1, isDalej ? 11.5 : ROW_H[r], isDalej ? M.keyGreen : M.keyWhite, isDalej ? [] : [label], { green: isDalej, small });
-    place(cap, x + (wu * U) / 2, rowZ(r) + (isDalej ? ((DALEJ_D - 1) * U) / 2 : 0), ROW_TILT[r]);
-    if (isDalej) dalej = cap;
+    const cap = keycap(wu, isNext ? NEXT_D : 1, isNext ? 11.5 : ROW_H[r], isNext ? M.keyGreen : M.keyWhite, isNext ? [] : [label], { green: isNext, small });
+    place(cap, x + (wu * U) / 2, rowZ(r) + (isNext ? ((NEXT_D - 1) * U) / 2 : 0), ROW_TILT[r]);
+    if (isNext) nextKey = cap;
     x += wu * U;
   }
 });
@@ -337,8 +337,8 @@ ROWS.forEach((row, r) => {
     place(cap, nx + c * U + (wu * U) / 2, zc, tilt);
   }
 }
-const dalejCap = dalej as unknown as THREE.Group;
-const dalejRest = dalejCap.position.clone();
+const nextCap = nextKey as unknown as THREE.Group;
+const nextRest = nextCap.position.clone();
 
 // ---------- floor (shadow catcher) + lights ----------
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.ShadowMaterial({ opacity: Number(params.get('shadow') ?? 0.55) }));
@@ -450,10 +450,10 @@ CROP.w = Math.min(RW - CROP.x, Math.ceil(all.w + 2 * padX));
 CROP.h = Math.min(RH - CROP.y, Math.ceil(all.h + padTop + padBottom));
 
 // ---------- render states ----------
-const PRESS = [0, 1.4, 3.8]; // mm the Dalej key travels: up, hover, pressed
+const PRESS = [0, 1.4, 3.8]; // mm the Next key travels: up, hover, pressed
 const shots: HTMLCanvasElement[] = [];
 for (const depth of PRESS) {
-  dalejCap.position.copy(dalejRest).add(new THREE.Vector3(0, -depth, 0).applyAxisAngle(new THREE.Vector3(1, 0, 0), dalejCap.rotation.x));
+  nextCap.position.copy(nextRest).add(new THREE.Vector3(0, -depth, 0).applyAxisAngle(new THREE.Vector3(1, 0, 0), nextCap.rotation.x));
   composer.render();
   const c = document.createElement('canvas');
   c.width = CROP.w;
@@ -461,13 +461,13 @@ for (const depth of PRESS) {
   c.getContext('2d')!.drawImage(renderer.domElement, CROP.x, CROP.y, CROP.w, CROP.h, 0, 0, CROP.w, CROP.h);
   shots.push(c);
 }
-dalejCap.position.copy(dalejRest);
+nextCap.position.copy(nextRest);
 
 // key area over all states (+ a few px)
-const keyUp = screenRect(dalejCap);
-dalejCap.position.y -= PRESS[2];
-const keyDown = screenRect(dalejCap);
-dalejCap.position.copy(dalejRest);
+const keyUp = screenRect(nextCap);
+nextCap.position.y -= PRESS[2];
+const keyDown = screenRect(nextCap);
+nextCap.position.copy(nextRest);
 const KEY = (() => {
   const x0 = Math.min(keyUp.x, keyDown.x) - 10, y0 = Math.min(keyUp.y, keyDown.y) - 10;
   const x1 = Math.max(keyUp.x + keyUp.w, keyDown.x + keyDown.w) + 10;

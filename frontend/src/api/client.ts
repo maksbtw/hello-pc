@@ -11,9 +11,9 @@ import type {
 } from '../types/api';
 
 /**
- * Symulacja liczona w całości na froncie — nie ma zależności od backendu.
- * Każdy krok dostaje dane wyprowadzone wprost z wpisanego tekstu (ASCII/UTF-8).
- * (Widoki i tak liczą większość rzeczy z `text` w store; to jest spójny kontrakt.)
+  * The simulation is computed entirely in the frontend: no dependency on the backend.
+  * Every step gets data derived straight from the typed text (ASCII/UTF-8).
+  * (The views compute most things from `text` in the store anyway; this is a consistent contract.)
  */
 
 export interface SimulationResult {
@@ -25,7 +25,7 @@ const enc = new TextEncoder();
 const hex4 = (n: number) => '0x' + n.toString(16).toUpperCase().padStart(4, '0');
 const bin8 = (n: number) => n.toString(2).padStart(8, '0');
 
-/** Buduje pełną, poprawną odpowiedź symulacji z samego tekstu. */
+/** Builds a full, valid simulation response from the text alone. */
 export function buildSimulation(text: string): SimulationResponse {
   const input = text || 'Hello';
   const chars = [...input];
@@ -71,8 +71,8 @@ export function buildSimulation(text: string): SimulationResponse {
     }),
   };
 
-  // Raster/Display widoki rysują własny obraz z tekstu (canvas) — tu tylko
-  // poprawny, minimalny kształt zgodny z typami.
+  // The Raster/Display views draw their own image from the text (canvas); here only
+  // a valid, minimal shape that matches the types.
   const raster: RasterStep = { id: 'raster', component: 'gpu', width: 0, height: 0, pixels: [] };
   const display: DisplayStep = {
     id: 'display',
@@ -86,7 +86,7 @@ export function buildSimulation(text: string): SimulationResponse {
   return { input, steps };
 }
 
-/** Zachowany podpis async dla wygody wywołań — liczymy lokalnie, bez sieci. */
+/** An async signature kept for convenient calls: computed locally, no network. */
 export async function postSimulation(text: string): Promise<SimulationResult> {
   return { data: buildSimulation(text), usedFallback: false };
 }

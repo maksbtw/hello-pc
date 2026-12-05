@@ -1,35 +1,35 @@
-// Warstwa danych modeli 3D. Czyta catalog.json + assembly-manifest.json
-// SERWOWANE z public/models/ (fetch w runtime — importu z public/ Vite nie
-// wspiera). Daje scenie Explore listę klikalnych części montażu, URL-e modeli,
-// warianty oraz pivoty/bounds do fokusu kamery. Ładowanie przez Suspense.
+// Data layer for the 3D models. Reads catalog.json + assembly-manifest.json
+// SERVED from public/models/ (fetched at runtime: Vite doesn't support importing
+// from public/). Gives the Explore scene the list of clickable assembly parts, model
+// URLs, variants and pivots/bounds for the camera focus. Loads through Suspense.
 import { useGLTF } from '@react-three/drei';
 import { parts } from '../data/parts';
 import type { PartName } from '../data/parts';
 
 type Vec3 = [number, number, number];
 
-/** Wariant części do inspektora (CPU desktop/mobile/server, RAM DDR4/DDR5…). */
+/** A part variant for the inspector (CPU desktop/mobile/server, RAM DDR4/DDR5…). */
 export interface Variant {
   id: string;
   label: string;
-  model: string; // nazwa pliku .glb
+  model: string; // .glb file name
   illustration?: string;
   panel?: string;
   refreshRateHz?: number;
 }
 
-/** Wpis części w catalog.json. */
+/** A part entry in catalog.json. */
 export interface CatalogPart {
   partId: string;
-  assemblyModel?: string; // Monitor go nie ma (peryferyjny)
+  assemblyModel?: string; // the Monitor has none (a peripheral)
   note?: string;
   variants: Variant[];
 }
 
-/** Wpis części złożonego PC w assembly-manifest.json. */
+/** A part entry of the assembled PC in assembly-manifest.json. */
 export interface AssemblyAsset {
   file: string;
-  root: string; // nazwa głównego node'a w .glb (Case, CPU, …)
+  root: string; // name of the main node in the .glb (Case, CPU, …)
   inspection_pivot: Vec3;
   triangles: number;
   draw_calls: number;
@@ -38,20 +38,20 @@ export interface AssemblyAsset {
   usage: string;
 }
 
-/** Wpis wariantu w supplementary-manifest.json (wspólne pola z assembly). */
+/** A variant entry in supplementary-manifest.json (fields shared with assembly). */
 interface InspectAsset {
   file: string;
   inspection_pivot: Vec3;
   bounds_gltf: [Vec3, Vec3];
 }
 
-/** Pivot + bounds modelu do inspekcji (wycentrowanie i kadrowanie). */
+/** Model pivot + bounds for inspection (centering and framing). */
 export interface InspectInfo {
   pivot: Vec3;
   bounds: [Vec3, Vec3];
 }
 
-/** Wariant części z WŁASNYM modelem 3D (do rzędu inspekcji). */
+/** A part variant with its OWN 3D model (for the inspection row). */
 export interface VariantModel {
   id: string;
   label: string;
@@ -60,19 +60,19 @@ export interface VariantModel {
   bounds: [Vec3, Vec3];
 }
 
-/** Gotowe dane katalogu dla sceny. */
+/** Catalog data ready for the scene. */
 export interface CatalogData {
   parts: Record<string, CatalogPart>;
   assemblyByPart: Map<string, AssemblyAsset>;
   assemblyModelUrls: string[];
-  inspectByFile: Map<string, InspectInfo>; // pivot/bounds po nazwie pliku
+  inspectByFile: Map<string, InspectInfo>; // pivot/bounds by file name
 }
 
-// Układ rzędu wariantów: wzdłuż Z (kamera patrzy wzdłuż -X, więc Z = poziom ekranu).
+// Variant row layout: along Z (the camera looks along -X, so Z = screen horizontal).
 const ROW_GAP = 0.05;
 const ROW_Y = 0.2;
 
-/** 8 klikalnych części złożonego PC — kolejność „od zewnątrz do środka". */
+/** The 8 clickable parts of the assembled PC, ordered "outside in". */
 export const ASSEMBLY_PARTS: PartName[] = [
   'Case',
   'Motherboard',
@@ -84,7 +84,7 @@ export const ASSEMBLY_PARTS: PartName[] = [
   'SSD',
 ];
 
-/** Nazwa pliku → ścieżka serwowana z public/. */
+/** File name → path served from public/. */
 export const modelUrl = (file: string): string => `/models/${file}`;
 
 async function fetchCatalog(): Promise<CatalogData> {
@@ -100,13 +100,13 @@ async function fetchCatalog(): Promise<CatalogData> {
     ),
   ]);
 
-  // Klucze w assembly-manifest są po nazwie pliku; indeksujemy po partId.
+  // Keys in assembly-manifest are by file name; we index by partId.
   const assemblyByPart = new Map<string, AssemblyAsset>();
   for (const asset of Object.values(assembly.assets)) {
     assemblyByPart.set(asset.partId, asset);
   }
 
-  // Pivot/bounds po nazwie pliku — z obu manifestów (montaż + warianty).
+  // Pivot/bounds by file name, from both manifests (assembly + variants).
   const inspectByFile = new Map<string, InspectInfo>();
   for (const a of Object.values(assembly.assets)) {
     inspectByFile.set(a.file, { pivot: a.inspection_pivot, bounds: a.bounds_gltf });
@@ -124,7 +124,7 @@ async function fetchCatalog(): Promise<CatalogData> {
   return { parts: catalog.parts, assemblyByPart, assemblyModelUrls, inspectByFile };
 }
 
-// Prosty cache z Suspense: useCatalog() rzuca promisem póki dane się ładują.
+// A simple Suspense cache: useCatalog() throws a promise while the data loads.
 let cache: CatalogData | null = null;
 let pending: Promise<CatalogData> | null = null;
 
@@ -144,9 +144,9 @@ export function getVariants(data: CatalogData, part: PartName): Variant[] {
 }
 
 /**
- * Warianty części z WŁASNYM modelem 3D (dedup po pliku). id/label bierzemy z
- * parts.ts.types (kuratorowana treść), dopasowując po id — to godzi różnice w
- * nazewnictwie między catalog.json a parts.ts (np. dysk sata ↔ sata-ssd).
+  * Part variants with their OWN 3D model (deduped by file). id/label come from
+  * parts.ts.types (curated content), matched by id: that reconciles naming
+  * differences between catalog.json and parts.ts (e.g. drive sata ↔ sata-ssd).
  */
 export function getVariantModels(data: CatalogData, part: PartName): VariantModel[] {
   const cat = data.parts[part];
@@ -173,7 +173,7 @@ export function getVariantModels(data: CatalogData, part: PartName): VariantMode
   return out;
 }
 
-/** Nie-suspendujący dostęp do cache katalogu (dla DOM poza Canvas, np. panelu). */
+/** Non-suspending access to the catalog cache (for DOM outside the Canvas, e.g. the panel). */
 export function getCachedCatalog(): CatalogData | null {
   return cache;
 }
@@ -190,23 +190,23 @@ export const sizeOf = (b: [Vec3, Vec3]): Vec3 => [
   b[1][2] - b[0][2],
 ];
 
-/** Środek bounding-boxa — target dla OrbitControls / fokusu kamery. */
+/** Bounding-box center: the target for OrbitControls / camera focus. */
 export function boundsCenter(a: AssemblyAsset): Vec3 {
   return centerOf(a.bounds_gltf);
 }
 
-/** Rozmiar bounding-boxa — do dobrania dystansu kamery. */
+/** Bounding-box size: to choose the camera distance. */
 export function boundsSize(a: AssemblyAsset): Vec3 {
   return sizeOf(a.bounds_gltf);
 }
 
-/** Układ rzędu wariantów wzdłuż Z. null = część ma <2 modeli wariantów. */
+/** Variant row layout along Z. null = the part has <2 variant models. */
 export interface RowLayout {
   models: VariantModel[];
-  positionsZ: number[]; // pozycja Z środka każdego wariantu
-  rowDepth: number; // rozpiętość rzędu wzdłuż Z
-  maxHeight: number; // najwyższy model (Y) — do kadrowania
-  y: number; // wysokość rzędu
+  positionsZ: number[]; // Z position of each variant's center
+  rowDepth: number; // the row's extent along Z
+  maxHeight: number; // the tallest model (Y), for framing
+  y: number; // row height
 }
 
 export function variantRowLayout(data: CatalogData, part: PartName): RowLayout | null {
@@ -214,7 +214,7 @@ export function variantRowLayout(data: CatalogData, part: PartName): RowLayout |
   if (models.length < 2) return null;
   const foot = models.map((m) => {
     const s = sizeOf(m.bounds);
-    return Math.max(s[0], s[2]); // obrys w płaszczyźnie podłogi
+    return Math.max(s[0], s[2]); // footprint on the floor plane
   });
   const spacing = Math.max(...foot) + ROW_GAP;
   const n = models.length;

@@ -1,13 +1,13 @@
 import './simulation.css';
 
 /**
- * Lampa z design systemu (Figma, node 9:532): kabelek + trapezowy klosz
- * + świecący poziomy pasek z poświatą + realistyczny stożek światła w dół
- * (jaśniejszy rdzeń + rozmyta otoczka).
+  * The design-system lamp (Figma, node 9:532): a cord + a trapezoid shade
+  * + a glowing horizontal bar with a halo + a realistic cone of light below
+  * (a brighter core + a blurred surround).
  * status:
- *  - idle → miga jak zepsuta żarówka (użytkownik wpisuje dane)
- *  - off  → zgaszona (chwila po wysłaniu — "poszło")
- *  - on   → zapala się i świeci równo
+  *  - idle → flickers like a broken bulb (the user is typing)
+  *  - off  → off (a moment after sending: "it's sent")
+  *  - on   → lights up and shines steadily
  */
 
 export type LampStatus = 'idle' | 'off' | 'on';
@@ -25,7 +25,7 @@ export default function Lamp({ status }: { status: LampStatus }) {
       <div className={cls}>
         <div className="sim-lamp-cord" />
         <div className="sim-lamp-shade" />
-        {/* światło — miga podczas liczenia */}
+        {/* light: flickers while computing */}
         <div className="sim-lamp-light">
           <div className="sim-lamp-beam" />
           <div className="sim-lamp-bar" />

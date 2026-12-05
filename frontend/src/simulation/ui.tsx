@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-/** Wspólne cegiełki UI symulacji: komórki danych, chipy, etykiety, ikony. */
+/** Shared simulation UI pieces: data cells, chips, labels, icons. */
 
 export function Chip({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'neutral' | 'accent' | 'text' }) {
   const tones = {
@@ -17,7 +17,7 @@ export function Chip({ children, tone = 'neutral' }: { children: ReactNode; tone
   );
 }
 
-/** Mała komórka bajtu w hex (SSD/RAM/CPU). tone: niebieski (bajty) lub zielony (tekst). */
+/** A small hex byte cell (SSD/RAM/CPU). tone: blue (bytes) or green (text). */
 export function HexByte({
   value,
   active,
@@ -48,7 +48,7 @@ export function HexByte({
   );
 }
 
-/** Karta liczby (dec + hex) — niebieska. */
+/** Number card (dec + hex): blue. */
 export function NumberCard({ dec, hex }: { dec: number; hex: string }) {
   return (
     <div className="flex h-16 w-full min-w-0 flex-col items-center justify-center rounded-md border border-data-bytes/40 bg-data-bytes/5 px-1">
@@ -58,7 +58,7 @@ export function NumberCard({ dec, hex }: { dec: number; hex: string }) {
   );
 }
 
-/** Karta znaku — zielona. */
+/** Character card: green. */
 export function CharCard({ char }: { char: string }) {
   return (
     <div className="flex h-16 w-full min-w-0 items-center justify-center rounded-md border border-data-text/40 bg-data-text/5 font-heading text-2xl text-data-text">
@@ -67,7 +67,7 @@ export function CharCard({ char }: { char: string }) {
   );
 }
 
-/** Karta zapisu binarnego — fioletowa. */
+/** Binary card: purple. */
 export function BinaryCard({ bits }: { bits: string }) {
   return (
     <div className="flex h-10 w-full min-w-0 items-center justify-center rounded-md border border-data-bits/40 bg-data-bits/5 px-0.5 font-mono text-[10px] leading-none tracking-tight text-data-bits">

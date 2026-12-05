@@ -13,8 +13,8 @@ import { stepMeta, type StepMeta } from '../data/steps';
 import { useAppStore } from '../store/useAppStore';
 import { BinaryCard, CharCard, HexByte, NumberCard } from './ui';
 
-/** Dedykowane widoki kroków symulacji (wg template'u z Figmy).
- *  Wspólny układ: grafika1 (lewa) + tekst1 (prawa) · duża grafika (środek) · tekst2 (dół, lewa). */
+/** Dedicated views for the simulation steps (from the Figma template).
+  *  Shared layout: graphic 1 (left) + text 1 (right) · large graphic (middle) · text 2 (bottom, left). */
 
 const hex2 = (n: number) => n.toString(16).toUpperCase().padStart(2, '0');
 const bin8 = (n: number) => (n & 0xff).toString(2).padStart(8, '0');
@@ -35,7 +35,7 @@ function StepLayout({
 
   return (
     <div className="relative flex h-full flex-col">
-      {/* numer kroku rzymski (prawy górny róg) */}
+      {/* step number in Roman numerals (top right corner) */}
       <span
         className="absolute right-0 top-0 text-5xl leading-none text-accent-ink/60"
         style={{ fontFamily: 'Georgia, "Times New Roman", "Noto Serif", serif' }}
@@ -43,18 +43,18 @@ function StepLayout({
         {ROMAN[stepNo - 1] ?? stepNo}
       </span>
 
-      {/* 1. tekst (góra, lewa) */}
+      {/* 1. text (top, left) */}
       <p className="pr-16 text-left font-ui text-base text-text-bright">{meta.descTop}</p>
 
-      {/* 2. grafika 1 (pod tekstem, środek) — równy odstęp góra/dół */}
+      {/* 2. graphic 1 (under the text, centered): equal space above and below */}
       <div className="flex justify-center py-10">
         <div className="shrink-0">{graphic}</div>
       </div>
 
-      {/* 3. duża grafika (środek) */}
+      {/* 3. large graphic (middle) */}
       <div className="flex flex-1 items-center justify-center pb-10">{children}</div>
 
-      {/* 4. tekst (dół, prawa) */}
+      {/* 4. text (bottom, right) */}
       <p className="mt-6 whitespace-pre-line text-right font-ui text-base text-text-bright">
         {meta.descBottom}
       </p>
@@ -218,7 +218,7 @@ function SignalIcon() {
   );
 }
 
-/** Mała karta kroku w pasku „co się dzieje" (ten sam styl w całej symulacji). */
+/** A small step card in the "what's happening" bar (one style across the simulation). */
 function FlowCard({ icon, title, subtitle }: { icon: ReactNode; title: string; subtitle: string }) {
   return (
     <div className="flex items-center gap-3 rounded-md border border-border bg-bg2 px-4 py-3">
@@ -231,13 +231,13 @@ function FlowCard({ icon, title, subtitle }: { icon: ReactNode; title: string; s
   );
 }
 
-/* 1 · Mysz (krok usunięty z UI — zostawione dla kompletności unii Step) */
+/* 1 · Mouse (step removed from the UI; kept so the Step union stays complete) */
 export function MouseStepView({ step }: { step: MouseStep }) {
   return (
     <div className="flex flex-wrap gap-4">
       {step.bytes.map((b, i) => (
         <div key={i} className="flex flex-col items-center gap-2">
-          <span className="font-ui text-xs text-text-dim">{step.labels[i] ?? `bajt ${i}`}</span>
+          <span className="font-ui text-xs text-text-dim">{step.labels[i] ?? `byte ${i}`}</span>
           <NumberCard dec={b} hex={`0x${hex2(b)}`} />
           <BinaryCard bits={bin8(b)} />
         </div>
@@ -246,7 +246,7 @@ export function MouseStepView({ step }: { step: MouseStep }) {
   );
 }
 
-/* 2 · SSD — słowo wielkimi literami, z każdej litery strzałka do jej bajtów */
+/* 2 · SSD: the word in capitals, an arrow from each letter to its bytes */
 export function SsdStepView({ meta }: { step: SsdStep; meta: StepMeta }) {
   const text = useAppStore((s) => s.text);
   const chars = [...(text || 'Hello')];
@@ -258,12 +258,12 @@ export function SsdStepView({ meta }: { step: SsdStep; meta: StepMeta }) {
       <FlowCard
         icon={<FileIcon />}
         title="program"
-        subtitle={`plik na dysku SSD · ${byteCount} bajtów`}
+        subtitle={`file on the SSD · ${byteCount} bytes`}
       />
       <ArrowRight />
-      <FlowCard icon={<BlocksIcon />} title="odczyt bloków" subtitle="kontroler czyta sektory" />
+      <FlowCard icon={<BlocksIcon />} title="read blocks" subtitle="the controller reads sectors" />
       <ArrowRight />
-      <FlowCard icon={<BytesIcon />} title="ciąg bajtów" subtitle="dane jako liczby 0–255" />
+      <FlowCard icon={<BytesIcon />} title="byte stream" subtitle="data as numbers 0–255" />
     </div>
   );
 
@@ -295,12 +295,12 @@ export function SsdStepView({ meta }: { step: SsdStep; meta: StepMeta }) {
   );
 }
 
-/* 3 · RAM — tabela Adres | Hex | Dec | Znaczenie, tekst podświetlony zielono */
+/* 3 · RAM: an Address | Hex | Dec | Meaning table, the text highlighted green */
 export function RamStepView({ meta }: { step: RamStep; meta: StepMeta }) {
-  // Dane liczymy z wpisanego tekstu (spójnie z krokiem I), a nie z mocka.
+  // Data comes from the typed text (consistent with step I), not from a mock.
   const text = useAppStore((s) => s.text) || 'Hello';
   const textBytes = Array.from(new TextEncoder().encode(text));
-  // Wiersze tabeli: bajty tekstu + 2 bajty 0x00 (koniec tekstu) dla kontekstu.
+  // Table rows: the text's bytes + two 0x00 bytes (end of text) for context.
   const flat = [
     ...textBytes.map((byte, i) => ({ addr: i, byte, on: true })),
     { addr: textBytes.length, byte: 0, on: false },
@@ -309,21 +309,21 @@ export function RamStepView({ meta }: { step: RamStep; meta: StepMeta }) {
 
   const graphic = (
     <div className="flex flex-wrap items-center justify-center gap-3">
-      <FlowCard icon={<BytesIcon />} title="bajty z dysku" subtitle={`ciąg ${textBytes.length} liczb`} />
+      <FlowCard icon={<BytesIcon />} title="bytes from the drive" subtitle={`${textBytes.length} numbers in a row`} />
       <ArrowRight />
-      <FlowCard icon={<RamIcon />} title="kopiowanie do RAM" subtitle="szybka pamięć" />
+      <FlowCard icon={<RamIcon />} title="copy to RAM" subtitle="fast memory" />
       <ArrowRight />
-      <FlowCard icon={<AddrIcon />} title="adresowanie" subtitle="każdy bajt ma adres" />
+      <FlowCard icon={<AddrIcon />} title="addressing" subtitle="every byte has an address" />
     </div>
   );
 
   return (
     <StepLayout graphic={graphic} meta={meta}>
       <div className="grid grid-cols-[auto_auto_auto_1fr] gap-x-6 gap-y-1 font-mono text-sm">
-        <span className="font-ui text-xs text-text-dim">Adres</span>
+        <span className="font-ui text-xs text-text-dim">Address</span>
         <span className="font-ui text-xs text-text-dim">Hex</span>
         <span className="font-ui text-xs text-text-dim">Dec</span>
-        <span className="font-ui text-xs text-text-dim">Znaczenie</span>
+        <span className="font-ui text-xs text-text-dim">Meaning</span>
         {flat.map((f, i) => {
           const ch = printable(f.byte);
           return (
@@ -336,7 +336,7 @@ export function RamStepView({ meta }: { step: RamStep; meta: StepMeta }) {
               <span className={f.on ? 'text-data-text' : 'text-text-dim'}>{hex2(f.byte)}</span>
               <span className={f.on ? 'text-data-bytes' : 'text-text-dim'}>{f.byte}</span>
               <span className={f.on ? 'text-text-muted' : 'text-text-dim'}>
-                {f.on && ch ? `„${ch}"` : f.byte === 0 ? 'koniec tekstu' : 'inne dane'}
+                {f.on && ch ? `“${ch}”` : f.byte === 0 ? 'end of text' : 'other data'}
               </span>
             </div>
           );
@@ -346,13 +346,13 @@ export function RamStepView({ meta }: { step: RamStep; meta: StepMeta }) {
   );
 }
 
-/* 4 · CPU — program liczony z tekstu: po jednej instrukcji „wypisz" na znak */
+/* 4 · CPU: a program built from the text, one "print" instruction per character */
 export function CpuDecodeStepView({ meta }: { step: CpuDecodeStep; meta: StepMeta }) {
   const text = useAppStore((s) => s.text) || 'Hello';
   const enc = new TextEncoder();
   const chars = [...text];
 
-  // Dla każdego znaku: MOV AL, <bajt> (B0 XX) + INT 0x21 (CD 21) — „wypisz znak".
+  // For each character: MOV AL, <byte> (B0 XX) + INT 0x21 (CD 21), "print a character".
   const allInstructions = chars.flatMap((ch, i) => {
     const code = enc.encode(ch)[0];
     const label = ch === ' ' ? '␣' : ch;
@@ -361,12 +361,12 @@ export function CpuDecodeStepView({ meta }: { step: CpuDecodeStep; meta: StepMet
       { addr: i * 4 + 2, bytes: [0xcd, 0x21], asm: 'INT 0x21', ch: label },
     ];
   });
-  // Pokazujemy maksymalnie 6 przykładowych instrukcji (3 na kolumnę).
+  // Show at most 6 sample instructions (3 per column).
   const instructions = allInstructions.slice(0, 6);
   const more = allInstructions.length - instructions.length;
   const totalBytes = allInstructions.reduce((n, ins) => n + ins.bytes.length, 0);
 
-  // „Teraz" przesuwa się po instrukcjach — jakby procesor wykonywał je po kolei.
+  // "Now" moves through the instructions, as if the processor ran them in turn.
   const [currentIndex, setCurrentIndex] = useState(0);
   useEffect(() => {
     const id = setInterval(
@@ -378,11 +378,11 @@ export function CpuDecodeStepView({ meta }: { step: CpuDecodeStep; meta: StepMet
 
   const graphic = (
     <div className="flex flex-wrap items-center justify-center gap-3">
-      <FlowCard icon={<BytesIcon />} title="kod maszynowy" subtitle={`${totalBytes} bajtów`} />
+      <FlowCard icon={<BytesIcon />} title="machine code" subtitle={`${totalBytes} bytes`} />
       <ArrowRight />
-      <FlowCard icon={<CpuIcon />} title="dekoder" subtitle="rozpoznaje polecenie" />
+      <FlowCard icon={<CpuIcon />} title="decoder" subtitle="recognizes the command" />
       <ArrowRight />
-      <FlowCard icon={<InstrIcon />} title="instrukcja" subtitle={`${allInstructions.length} poleceń`} />
+      <FlowCard icon={<InstrIcon />} title="instruction" subtitle={`${allInstructions.length} commands`} />
     </div>
   );
 
@@ -419,7 +419,7 @@ export function CpuDecodeStepView({ meta }: { step: CpuDecodeStep; meta: StepMet
                   current ? 'opacity-100' : 'opacity-0'
                 }`}
               >
-                teraz
+                now
               </span>
             </div>
           );
@@ -427,7 +427,7 @@ export function CpuDecodeStepView({ meta }: { step: CpuDecodeStep; meta: StepMet
       </div>
       {more > 0 && (
         <p className="mt-3 text-center font-mono text-xs text-text-dim">
-          … i jeszcze {more} instrukcji dla pozostałych znaków
+          … and {more} more instructions for the remaining characters
         </p>
       )}
       </div>
@@ -435,38 +435,38 @@ export function CpuDecodeStepView({ meta }: { step: CpuDecodeStep; meta: StepMet
   );
 }
 
-/* 5 · UTF-8 — 3 wyrównane wiersze: Znaki / Liczby / Zapis binarny */
+/* 5 · UTF-8: 3 aligned rows: Characters / Numbers / Binary */
 const CELL = 46;
 const GAP = 12;
 
 export function TextEncodeStepView({ meta }: { step: TextEncodeStep; meta: StepMeta }) {
   const cellW = (n: number) => n * CELL + (n - 1) * GAP;
-  // Dane z wpisanego tekstu (spójnie z pozostałymi krokami).
+  // Data from the typed text (consistent with the other steps).
   const text = useAppStore((s) => s.text) || 'Hello';
   const enc = new TextEncoder();
   const chars = [...text].map((char) => {
     const bytes = Array.from(enc.encode(char));
     return { char, bytes, binary: bytes.map((b) => bin8(b)) };
   });
-  // Płaska lista bajtów (do wyrównanych wierszy + opóźnień animacji).
+  // Flat list of bytes (for the aligned rows + animation delays).
   const flatBytes = chars.flatMap((c) => c.bytes);
 
   const graphic = (
     <div className="flex flex-wrap items-center justify-center gap-3">
-      <FlowCard icon={<GlyphIcon />} title="znak" subtitle="litera tekstu" />
+      <FlowCard icon={<GlyphIcon />} title="character" subtitle="a letter of the text" />
       <ArrowRight />
-      <FlowCard icon={<BytesIcon />} title="UTF-8" subtitle="liczba 0–255" />
+      <FlowCard icon={<BytesIcon />} title="UTF-8" subtitle="a number 0–255" />
       <ArrowRight />
-      <FlowCard icon={<BitsIcon />} title="bity" subtitle="8 zer i jedynek" />
+      <FlowCard icon={<BitsIcon />} title="bits" subtitle="8 zeros and ones" />
     </div>
   );
 
-  let bi = 0; // indeks bajtu (do stagger animacji)
+  let bi = 0; // byte index (for the animation stagger)
   return (
     <StepLayout graphic={graphic} meta={meta}>
       <div className="flex max-w-full flex-col gap-3 overflow-x-auto overflow-y-hidden pb-2">
         <div className="flex items-center" style={{ gap: GAP }}>
-          <span className="w-20 shrink-0 font-ui text-xs text-text-dim">Znaki</span>
+          <span className="w-24 shrink-0 font-ui text-xs text-text-dim">Characters</span>
           <div className="flex" style={{ gap: GAP }}>
             {chars.map((c, i) => (
               <div
@@ -480,7 +480,7 @@ export function TextEncodeStepView({ meta }: { step: TextEncodeStep; meta: StepM
           </div>
         </div>
         <div className="flex items-center" style={{ gap: GAP }}>
-          <span className="w-20 shrink-0 font-ui text-xs text-text-dim">Liczby (dec)</span>
+          <span className="w-24 shrink-0 font-ui text-xs text-text-dim">Numbers (dec)</span>
           <div className="flex" style={{ gap: GAP }}>
             {chars.flatMap((c) =>
               c.bytes.map((b, j) => {
@@ -499,7 +499,7 @@ export function TextEncodeStepView({ meta }: { step: TextEncodeStep; meta: StepM
           </div>
         </div>
         <div className="flex items-center" style={{ gap: GAP }}>
-          <span className="w-20 shrink-0 font-ui text-xs text-text-dim">Bity</span>
+          <span className="w-24 shrink-0 font-ui text-xs text-text-dim">Bits</span>
           <div className="flex" style={{ gap: GAP }}>
             {flatBytes.map((b, k) => (
               <div
@@ -517,9 +517,9 @@ export function TextEncodeStepView({ meta }: { step: TextEncodeStep; meta: StepM
   );
 }
 
-/* Rasteryzacja całego napisu: ta sama czcionka daje piksele 0/1 ORAZ gładki
-   obraz w tej samej geometrii (ten sam font, origin i przycięcie) — dzięki temu
-   gładki tekst nakłada się 1:1 na siatkę pikseli. */
+/* Rasterizing the whole text: one font gives the 0/1 pixels AND a smooth
+      image with the same geometry (same font, origin and crop), so the
+      smooth text lands 1:1 on the pixel grid. */
 const RASTER_FONT_PX = 13;
 function rasterizeText(text: string): { rows: number[][]; cols: number; smoothSrc: string } {
   if (typeof document === 'undefined') return { rows: [], cols: 0, smoothSrc: '' };
@@ -543,7 +543,7 @@ function rasterizeText(text: string): { rows: number[][]; cols: number; smoothSr
     for (let x = 0; x < w; x++) row.push(data[(y * w + x) * 4 + 3] > 110 ? 1 : 0);
     full.push(row);
   }
-  // przytnij puste wiersze u góry/dołu (zapamiętaj ile ucięto z góry)
+  // trim empty rows at the top/bottom (remember how many were cut from the top)
   const nonEmpty = (r: number[]) => r.some((v) => v === 1);
   let top = 0;
   let bottom = full.length;
@@ -552,9 +552,9 @@ function rasterizeText(text: string): { rows: number[][]; cols: number; smoothSr
   const rows = full.slice(top, bottom);
   const rowCount = rows.length || 1;
 
-  // Gładki wariant: ten sam napis, ten sam font i origin, wyrenderowany w wysokiej
-  // rozdzielczości na przyciętym obszarze (w × rowCount w jednostkach źródłowych).
-  const ss = 8; // nadpróbkowanie dla ostrości
+  // Smooth version: the same text, font and origin, rendered at high
+  // resolution over the cropped area (w × rowCount in source units).
+  const ss = 8; // supersampling for sharpness
   const c2 = document.createElement('canvas');
   c2.width = w * ss;
   c2.height = rowCount * ss;
@@ -572,33 +572,33 @@ function rasterizeText(text: string): { rows: number[][]; cols: number; smoothSr
     x2.font = font;
     x2.textBaseline = 'top';
     x2.fillStyle = color;
-    x2.fillText(text, 1, 2 - top); // ten sam origin, przesunięty o ucięte wiersze
+    x2.fillText(text, 1, 2 - top); // same origin, shifted by the trimmed rows
     smoothSrc = c2.toDataURL();
   }
   return { rows, cols: w, smoothSrc };
 }
 
-/* 6 · Rasteryzacja — cały napis → siatka pikseli, potem płynne przejście w gładki tekst */
+/* 6 · Rasterization: the whole text → a pixel grid, then a smooth fade into smooth text */
 export function RasterStepView({ meta }: { step: RasterStep; meta: StepMeta }) {
   const text = useAppStore((s) => s.text) || 'Hello';
   const chars = [...text];
   const { rows, cols, smoothSrc } = useMemo(() => rasterizeText(text), [text]);
   const rowCount = rows.length;
-  // Rozmiar piksela tak, by cały napis zmieścił się w ~580 px.
+  // Pixel size so the whole text fits in ~580 px.
   const cell = Math.max(4, Math.min(9, Math.floor(580 / Math.max(cols, 1))));
   const gridW = cols * cell;
   const gridH = rowCount * cell;
 
-  // Pętla: piksele (od lewej) → gładki tekst (raster) → puste czarne tło → od nowa.
-  // Czarny box zostaje cały czas; zmienia się tylko treść w środku.
+  // Loop: pixels (from the left) → smooth text (raster) → empty black → again.
+  // The black box stays the whole time; only what's inside changes.
   const [cycle, setCycle] = useState(0);
   const [phase, setPhase] = useState<'pixels' | 'smooth' | 'out'>('pixels');
   useEffect(() => {
     setPhase('pixels');
-    const popDur = cols * 14 + 650; // zapalanie pikseli (od lewej) + „pop"
-    const holdSmooth = 1500; // trzymaj gładki tekst
-    const holdBlack = 650; // puste czarne tło
-    const fade = 700; // czas przejść opacity
+    const popDur = cols * 14 + 650; // pixels lighting up (from the left) + the "pop"
+    const holdSmooth = 1500; // hold the smooth text
+    const holdBlack = 650; // empty black background
+    const fade = 700; // opacity transition time
     const t1 = setTimeout(() => setPhase('smooth'), popDur);
     const t2 = setTimeout(() => setPhase('out'), popDur + fade + holdSmooth);
     const t3 = setTimeout(
@@ -614,21 +614,21 @@ export function RasterStepView({ meta }: { step: RasterStep; meta: StepMeta }) {
 
   const graphic = (
     <div className="flex flex-wrap items-center justify-center gap-3">
-      <FlowCard icon={<GlyphIcon />} title="litery" subtitle={`${chars.length} znaków`} />
+      <FlowCard icon={<GlyphIcon />} title="letters" subtitle={`${chars.length} characters`} />
       <ArrowRight />
-      <FlowCard icon={<PixelIcon />} title="rasteryzacja" subtitle="rysowanie z pikseli" />
+      <FlowCard icon={<PixelIcon />} title="rasterization" subtitle="drawing with pixels" />
       <ArrowRight />
-      <FlowCard icon={<ScreenIcon />} title="piksele" subtitle="1 = zapalony, 0 = zgaszony" />
+      <FlowCard icon={<ScreenIcon />} title="pixels" subtitle="1 = on, 0 = off" />
     </div>
   );
 
   return (
     <StepLayout graphic={graphic} meta={meta}>
       <div className="flex flex-col items-center gap-3">
-        {/* czarny box — zostaje cały czas, większy margines wokół tekstu */}
+        {/* black box: stays the whole time, a bigger margin round the text */}
         <div className="flex items-center justify-center rounded-lg border border-border bg-bg2 px-12 py-10">
           <div className="relative" style={{ width: gridW, height: gridH }}>
-            {/* 1) piksele (od lewej) — widoczne najpierw; montują się na starcie cyklu */}
+            {/* 1) pixels (from the left): shown first; they mount at the start of the cycle */}
             {phase !== 'out' && (
               <div
                 key={cycle}
@@ -654,7 +654,7 @@ export function RasterStepView({ meta }: { step: RasterStep; meta: StepMeta }) {
               </div>
             )}
 
-            {/* 2) gładki tekst (raster) — wchodzi na piksele, potem gaśnie do czarnego */}
+            {/* 2) smooth text (raster): comes in over the pixels, then fades to black */}
             <img
               src={smoothSrc}
               alt={text}
@@ -670,7 +670,7 @@ export function RasterStepView({ meta }: { step: RasterStep; meta: StepMeta }) {
   );
 }
 
-/* 7 · Monitor — rasteryzowany tekst „drukuje się" na ekranie znak po znaku */
+/* 7 · Monitor: the rasterized text "prints" on the screen character by character */
 export function DisplayStepView({ meta }: { step: DisplayStep; meta: StepMeta }) {
   const text = useAppStore((s) => s.text) || 'Hello';
   const { rows, cols, smoothSrc } = useMemo(() => rasterizeText(text), [text]);
@@ -681,7 +681,7 @@ export function DisplayStepView({ meta }: { step: DisplayStep; meta: StepMeta })
   const screenW = gridW + 60;
   const screenH = Math.round(screenW * 0.6);
 
-  // „Drukowanie" na monitorze: rasteryzowany tekst pojawia się znak po znaku.
+  // "Printing" on the monitor: the rasterized text appears character by character.
   const nchars = [...text].length || 1;
   const [shown, setShown] = useState(0);
   useEffect(() => {
@@ -695,9 +695,9 @@ export function DisplayStepView({ meta }: { step: DisplayStep; meta: StepMeta })
         i += 1;
         setShown(i);
         if (i < nchars) {
-          id = setTimeout(tick, 240); // kolejny znak
+          id = setTimeout(tick, 240); // next character
         } else {
-          id = setTimeout(run, 2000); // gotowe → chwila przerwy → od nowa
+          id = setTimeout(run, 2000); // done → a short pause → again
         }
       };
       id = setTimeout(tick, 240);
@@ -712,26 +712,26 @@ export function DisplayStepView({ meta }: { step: DisplayStep; meta: StepMeta })
 
   const graphic = (
     <div className="flex flex-wrap items-center justify-center gap-3">
-      <FlowCard icon={<PixelIcon />} title="obraz pikseli" subtitle="efekt rasteryzacji" />
+      <FlowCard icon={<PixelIcon />} title="pixel image" subtitle="the result of rasterization" />
       <ArrowRight />
-      <FlowCard icon={<SignalIcon />} title="sygnał wideo" subtitle="wysłanie do monitora" />
+      <FlowCard icon={<SignalIcon />} title="video signal" subtitle="sent to the monitor" />
       <ArrowRight />
-      <FlowCard icon={<ScreenIcon />} title="ekran" subtitle="wypisuje znak po znaku" />
+      <FlowCard icon={<ScreenIcon />} title="screen" subtitle="prints character by character" />
     </div>
   );
 
   return (
     <StepLayout graphic={graphic} meta={meta}>
       <div className="flex flex-col items-center gap-8">
-        {/* monitor: ekran na podstawce (skala ~1.2) */}
+        {/* monitor: a screen on a stand (scale ~1.2) */}
         <div className="flex flex-col items-center" style={{ transform: 'scale(1.2)', transformOrigin: 'center' }}>
-          {/* ekran monitora — proporcje jak prawdziwy ekran (tekst wyśrodkowany) */}
+          {/* monitor screen: real screen proportions (text centered) */}
           <div
             className="relative flex items-center justify-center overflow-hidden rounded-lg border-4 border-surface bg-black shadow-[0_0_40px_rgba(96,165,250,0.18)]"
             style={{ width: screenW, height: screenH }}
           >
             <div className="relative" style={{ width: gridW, height: gridH }}>
-              {/* rasteryzowany tekst odsłaniany znak po znaku (drukowanie) */}
+              {/* rasterized text revealed character by character (printing) */}
               <div
                 className="absolute inset-y-0 left-0 overflow-hidden"
                 style={{ width: revealW }}
@@ -743,16 +743,16 @@ export function DisplayStepView({ meta }: { step: DisplayStep; meta: StepMeta })
                   style={{ width: gridW, height: gridH, maxWidth: 'none' }}
                 />
               </div>
-              {/* migający kursor na krawędzi „druku" */}
+              {/* blinking cursor at the edge of the "print" */}
               <span
                 className="sim-cursor absolute top-0 bg-text-bright"
                 style={{ left: revealW + 2, width: Math.max(2, Math.round(cell * 0.6)), height: gridH }}
               />
             </div>
           </div>
-          {/* szyjka */}
+          {/* neck */}
           <div className="bg-surface-overlay" style={{ width: Math.round(screenW * 0.14), height: Math.round(screenH * 0.16) }} />
-          {/* podstawa (trapez) — większa */}
+          {/* stand (trapezoid), bigger */}
           <div
             className="rounded-sm bg-surface-overlay"
             style={{
@@ -762,7 +762,7 @@ export function DisplayStepView({ meta }: { step: DisplayStep; meta: StepMeta })
             }}
           />
         </div>
-        <p className="font-ui text-sm text-text-dim">Gotowe. Twój tekst jest na ekranie.</p>
+        <p className="font-ui text-sm text-text-dim">Done. Your text is on the screen.</p>
       </div>
     </StepLayout>
   );

@@ -13,9 +13,9 @@ export function Start() {
   if (HERO === 'paper') {
     return (
       <div className="relative h-full">
-        <h1 className="sr-only">Zobacz, jak naprawdę działa komputer</h1>
+        <h1 className="sr-only">See how a computer really works</h1>
         <HeroPaperRender>
-          <PaperLink to="/tour" label="Dalej" className="bottom-[8%] left-[6%]" />
+          <PaperLink to="/tour" label="Next" className="bottom-[8%] left-[6%]" />
         </HeroPaperRender>
       </div>
     );
@@ -32,14 +32,14 @@ export function Start() {
       <HeroBoard />
       <div className="relative flex flex-col items-center text-center">
         <h1 className="max-w-3xl font-heading text-h1 text-text-bright">
-          Zobacz, jak naprawdę działa komputer
+          See how a computer really works
         </h1>
         <p className="mt-5 max-w-xl font-ui text-md text-text-muted">
-          Rozłóż komputer na części w 3D i prześledź drogę swojego tekstu: od klawisza aż po
-          piksele na ekranie.
+          Take a computer apart in 3D and follow your text on its way: from the key all the way to
+          the pixels on the screen.
         </p>
         <FlyLink to="/tour" variant="key" className="mt-10">
-          Dalej
+          Next
         </FlyLink>
       </div>
     </div>

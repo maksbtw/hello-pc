@@ -1,5 +1,5 @@
-// Kontrakt API — ten sam kształt co rekordy Javy w backendzie i mock JSON.
-// Step to unia rozróżniana polem "id".
+// API contract: the same shape as the Java records in the backend and the mock JSON.
+// Step is a union discriminated by the "id" field.
 
 export type Level = 'noob' | 'expert';
 

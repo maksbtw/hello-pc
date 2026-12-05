@@ -3,18 +3,18 @@ import type { Level, SimulationResponse } from '../types/api';
 import type { PartName } from '../data/parts';
 
 /**
- * Globalny store aplikacji. Minimalny szkielet — rozbudujcie wg potrzeb.
+  * Global app store. A minimal skeleton: extend it as needed.
  */
 interface AppState {
   level: Level;
   text: string;
   response: SimulationResponse | null;
   currentStep: number; // 1..7
-  usedFallback: boolean; // dane z mocka (backend nie odpowiedział)
+  usedFallback: boolean; // data from the mock (the backend didn't answer)
 
-  /** Zaznaczona część w scenie 3D (Explore). null = nic nie wybrano. */
+  /** The picked part in the 3D scene (Explore). null = nothing picked. */
   selectedPart: PartName | null;
-  /** Podświetlony/opisywany wariant w rzędzie inspekcji. null = brak/domyślny. */
+  /** The highlighted/described variant in the inspection row. null = none/default. */
   focusedVariant: string | null;
 
   setLevel: (level: Level) => void;
@@ -22,7 +22,7 @@ interface AppState {
   setResponse: (response: SimulationResponse | null) => void;
   setCurrentStep: (n: number) => void;
   setUsedFallback: (on: boolean) => void;
-  /** Styk sceny 3D (Max) → panel (Anton). Zamrożony kontrakt wg PLAN.md. */
+  /** Seam between the 3D scene (Max) and the panel (Anton). A frozen contract per PLAN.md. */
   setSelectedPart: (part: PartName | null) => void;
   setFocusedVariant: (id: string | null) => void;
 }
@@ -41,7 +41,7 @@ export const useAppStore = create<AppState>((set) => ({
   setResponse: (response) => set({ response }),
   setCurrentStep: (currentStep) => set({ currentStep }),
   setUsedFallback: (usedFallback) => set({ usedFallback }),
-  // Zmiana części resetuje podświetlony wariant.
+  // Changing the part resets the highlighted variant.
   setSelectedPart: (selectedPart) => set({ selectedPart, focusedVariant: null }),
   setFocusedVariant: (focusedVariant) => set({ focusedVariant }),
 }));

@@ -6,7 +6,7 @@ import './heroRetro.css';
 
 /**
  * Hero: a rendered beige desktop computer (tools/retro). The headline is live text on its
- * CRT, and the green space bar is the real "Dalej" link: hover and press swap in renders
+  * CRT, and the green space bar is the real "Next" link: hover and press swap in renders
  * of the key at those depths. hero-retro.json says where the screen and key sit in the image.
  */
 
@@ -48,10 +48,10 @@ export default function HeroRetro({ to }: { to: string }) {
 
         <div className="hr-screen" style={place(screen)}>
           <div className="hr-glass">
-            <h1 className="hr-title font-heading">Zobacz, jak naprawdę działa komputer</h1>
+            <h1 className="hr-title font-heading">See how a computer really works</h1>
             <p className="hr-lede font-ui">
-              Rozłóż komputer na części w 3D i prześledź drogę swojego tekstu: od klawisza aż
-              po piksele na ekranie.
+              Take a computer apart in 3D and follow your text on its way: from the key all
+              the way to the pixels on the screen.
               <span className="hr-cursor" aria-hidden />
             </p>
           </div>
@@ -68,7 +68,7 @@ export default function HeroRetro({ to }: { to: string }) {
         >
           <img className="hr-key-hover" src={KEY_HOVER} alt="" draggable={false} />
           <img className="hr-key-down" src={KEY_DOWN} alt="" draggable={false} />
-          <span className="sr-only">Dalej</span>
+          <span className="sr-only">Next</span>
         </Link>
       </div>
     </div>

@@ -9,15 +9,15 @@ import FlyLink from '../workspace/FlyLink';
 import { journeyPath } from '../workspace/journeys';
 
 /**
- * Panel boczny eksploracji (Max). Czyta selectedPart ze store i pokazuje opis
- * części na poziomie noob/expert. Dla części z wariantami 3D (CPU, GPU, RAM,
- * dysk, płyta) dochodzą chipy wariantów — klik podświetla model w rzędzie i
- * pokazuje jego opis + fakty + parametry. „Zapytaj o tę część" to slot AI (Anton).
+  * Explore side panel (Max). Reads selectedPart from the store and shows the part's
+  * description at the noob/expert level. For parts with 3D variants (CPU, GPU, RAM,
+  * drive, board) there are variant chips too: a click highlights the model in the row and
+  * shows its description + facts + parameters. "Ask about this part" is the AI slot (Anton).
  */
 
 const LEVELS: { id: Level; label: string }[] = [
-  { id: 'noob', label: 'Podstawy' },
-  { id: 'expert', label: 'Ekspert' },
+  { id: 'noob', label: 'Basics' },
+  { id: 'expert', label: 'Expert' },
 ];
 
 function LevelSwitch() {
@@ -53,12 +53,12 @@ function IdlePanel() {
   const setSelectedPart = useAppStore((s) => s.setSelectedPart);
   return (
     <div className="flex h-full flex-col">
-      <h2 className="font-heading text-2xl text-text">Wybierz część</h2>
+      <h2 className="font-heading text-2xl text-text">Pick a part</h2>
       <p className="mt-2 font-ui text-sm leading-relaxed text-text-muted">
-        Kliknij część na modelu albo wybierz ją z listy. Przeciągnij, żeby obrócić scenę, i
-        przewiń, żeby ją przybliżyć.
+        Click a part on the model or pick it from the list. Drag to rotate the scene and
+        scroll to zoom in.
       </p>
-      <ul className="mt-6 border-b border-border" aria-label="Części komputera">
+      <ul className="mt-6 border-b border-border" aria-label="Computer parts">
         {ASSEMBLY_PARTS.map((part) => (
           <li key={part} className="border-t border-border">
             <button
@@ -92,7 +92,7 @@ function SelectedPanel({ part }: { part: PartName }) {
   const variantModels = data ? getVariantModels(data, part) : [];
   const hasVariantRow = variantModels.length >= 2;
 
-  // Przy braku jawnego wyboru pierwszy wariant jest domyślnie wyróżniony.
+  // With no explicit choice, the first variant is highlighted by default.
   const focusId = focusedVariant ?? variantModels[0]?.id ?? null;
   const activeType = hasVariantRow
     ? parts[part].types.find((t) => t.id === focusId)
@@ -131,7 +131,7 @@ function SelectedPanel({ part }: { part: PartName }) {
         <button
           type="button"
           onClick={close}
-          aria-label="Zamknij i wróć do listy części"
+          aria-label="Close and go back to the parts list"
           className="flex h-8 w-8 flex-none items-center justify-center rounded-md text-text-muted transition-colors hover:bg-surface hover:text-text"
         >
           <X size={18} strokeWidth={1.8} aria-hidden />
@@ -143,7 +143,7 @@ function SelectedPanel({ part }: { part: PartName }) {
 
         {hasVariantRow && (
           <section>
-            <SectionTitle>Warianty</SectionTitle>
+            <SectionTitle>Variants</SectionTitle>
             <div className="flex flex-wrap gap-2">
               {variantModels.map((v) => (
                 <button
@@ -170,7 +170,7 @@ function SelectedPanel({ part }: { part: PartName }) {
         </section>
 
         <section>
-          <SectionTitle>W skrócie</SectionTitle>
+          <SectionTitle>In short</SectionTitle>
           <ul className="space-y-1.5">
             {facts.map((fact, i) => (
               <li key={i} className="flex gap-2 font-ui text-sm text-text-muted">
@@ -183,7 +183,7 @@ function SelectedPanel({ part }: { part: PartName }) {
 
         {parameters && Object.keys(parameters).length > 0 && (
           <section>
-            <SectionTitle>Parametry</SectionTitle>
+            <SectionTitle>Parameters</SectionTitle>
             <dl className="space-y-1.5">
               {Object.entries(parameters).map(([k, v]) => (
                 <div key={k} className="flex gap-3 font-ui text-sm">
@@ -200,7 +200,7 @@ function SelectedPanel({ part }: { part: PartName }) {
       {/* Way out of the panel: this part's own journey, in the row under the PC. */}
       <footer className="border-t border-border p-4">
         <FlyLink to={journeyPath(part)} className="w-full">
-          Pokaż podróż
+          Show the journey
         </FlyLink>
       </footer>
     </>

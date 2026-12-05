@@ -19,20 +19,20 @@ import { useAppStore } from '../store/useAppStore';
 import type { PartName } from '../data/parts';
 import { THEME } from '../theme';
 
-// Kolor podświetlenia = token --accent z design systemu.
+// Highlight color = the design system's --accent token.
 const HIGHLIGHT_COLOR = THEME.accentInk;
 
 // Reduced motion: parts and camera jump to where they're going instead of travelling there.
 // Fades (opacity, glow) stay, so the change of state still reads.
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-// Wyłącza raycast danego mesha (nie dopisuje przecięć).
+// Turns off raycasting for a mesh (adds no intersections).
 const NO_RAYCAST = () => {};
 
-// Dystans kamery w widoku całego PC.
+// Camera distance in the whole-PC view.
 const DEFAULT_VIEW_DISTANCE = 1.0;
 
-// Pożądana orientacja kamery po wyborze części (Euler w stopniach).
+// The camera orientation we want after picking a part (Euler, in degrees).
 const SELECT_EULER = new THREE.Euler(
   THREE.MathUtils.degToRad(-90),
   THREE.MathUtils.degToRad(90),
@@ -41,17 +41,17 @@ const SELECT_EULER = new THREE.Euler(
 );
 
 /**
- * Scena eksploracji (Max): złożony PC z 8 modeli montażowych w origin.
- * Offline-first — bez Environment/HDRI z CDN; oświetlenie trójpunktowe
- * z ciepłym fillem w kolorze motywu „lampa". Klikanie/podświetlanie
- * dochodzi w kolejnych krokach.
+  * Explore scene (Max): the assembled PC from 8 assembly models at the origin.
+  * Offline-first: no Environment/HDRI from a CDN; three-point lighting
+  * with a warm fill in the "lamp" theme color. Clicking and highlighting
+  * come in later steps.
  */
 
-// Środek złożonego PC (ok. środek obudowy) — target dla OrbitControls.
+// Middle of the assembled PC (roughly the middle of the case): the OrbitControls target.
 const SCENE_TARGET: [number, number, number] = [0, 0.23, 0];
 
-// Wysunięcie wybranego komponentu z kompa wzdłuż X (otwarty bok = +X).
-// Obudowa jako wyjątek jedzie w przeciwną stronę (-X), reszta zostaje w miejscu.
+// How far the picked part slides out of the PC along X (the open side is +X).
+// The case is the exception and slides the other way (-X); the rest stays put.
 const EXTRACT_DIST = 0.3;
 const extractOffsetX = (part: PartName, selected: boolean): number =>
   selected ? (part === 'Case' ? -EXTRACT_DIST : EXTRACT_DIST) : 0;
@@ -59,7 +59,7 @@ const extractOffsetX = (part: PartName, selected: boolean): number =>
 function LoadingScreen() {
   return (
     <Html center>
-      <div className="font-mono text-sm text-text-muted">Ładowanie sceny…</div>
+      <div className="font-mono text-sm text-text-muted">Loading scene…</div>
     </Html>
   );
 }
@@ -68,7 +68,7 @@ interface AssemblyPartProps {
   part: PartName;
   url: string;
   hovered: boolean;
-  /** Część ma ≥2 modele wariantów → po wyborze ukrywamy ją (pokaże je rząd). */
+  /** The part has ≥2 variant models → once picked we hide it (the row shows them). */
   hasVariants: boolean;
   onHover: (part: PartName) => void;
   onUnhover: () => void;
@@ -80,20 +80,20 @@ function AssemblyPart({ part, url, hovered, hasVariants, onHover, onUnhover }: A
   const isSelected = useAppStore((s) => s.selectedPart === part);
   const anySelected = useAppStore((s) => s.selectedPart !== null);
 
-  // Wybrana część z wariantami jest ukrywana jak reszta (zamiast wysuwana) —
-  // jej odmiany pokaże VariantRow. Bez wariantów → wysuwa się i świeci jak dotąd.
+  // A picked part with variants hides like the rest (instead of sliding out):
+  // VariantRow shows its variants. Without variants it slides out and glows as before.
   const showExtracted = isSelected && !hasVariants;
 
   const groupRef = useRef<THREE.Group>(null);
-  const emisRef = useRef(0); // bieżąca siła emissive
-  const opacityRef = useRef(1); // bieżąca opacity
+  const emisRef = useRef(0); // current emissive strength
+  const opacityRef = useRef(1); // current opacity
   const emisTargetRef = useRef(0);
   const opacityTargetRef = useRef(1);
-  const offsetTargetRef = useRef(0); // docelowe wysunięcie w X
-  const raycastOffRef = useRef(false); // czy raycast jest aktualnie wyłączony
+  const offsetTargetRef = useRef(0); // target slide-out along X
+  const raycastOffRef = useRef(false); // whether raycasting is off right now
 
-  // Klon sceny z WŁASNYMI materiałami — nie mutujemy współdzielonego cache
-  // GLTF (README). Zbieramy materiały (opacity) oraz meshe (przełączanie raycastu).
+  // Clone the scene with its OWN materials: never mutate the shared GLTF cache
+  // (README). Collect the materials (opacity) and meshes (raycast toggling).
   const { object, materials, meshes } = useMemo(() => {
     const object = scene.clone(true);
     const materials: THREE.Material[] = [];
@@ -121,15 +121,15 @@ function AssemblyPart({ part, url, hovered, hasVariants, onHover, onUnhover }: A
     return { object, materials, meshes };
   }, [scene]);
 
-  // Cele wg stanu. Hover-glow tylko poza trybem wyboru. Wysunięcie: wybrana
-  // część jedzie w X (obudowa w przeciwną stronę). Niezaznaczone, gdy coś jest
-  // wybrane → opacity 0 (i potem przestają się renderować).
-  // Podświetlenie tylko przy najeżdżaniu (w trybie przeglądu). Wybór nie świeci.
+  // Targets by state. Hover glow only outside picking mode. Slide-out: the picked
+  // part moves along X (the case the other way). When something is picked, the
+  // unpicked parts go to opacity 0 (and then stop rendering).
+  // Highlight only on hover (in browse mode). A picked part doesn't glow.
   emisTargetRef.current = hovered && !anySelected ? 0.22 : 0;
   opacityTargetRef.current = !anySelected || showExtracted ? 1 : 0;
   offsetTargetRef.current = extractOffsetX(part, showExtracted);
 
-  // Płynne dochodzenie emissive + opacity + pozycji (damp, niezależne od FPS).
+  // Ease emissive, opacity and position toward their targets (damped, frame-rate independent).
   useFrame((_, delta) => {
     // emissive
     const emis = THREE.MathUtils.damp(emisRef.current, emisTargetRef.current, 12, delta);
@@ -138,7 +138,7 @@ function AssemblyPart({ part, url, hovered, hasVariants, onHover, onUnhover }: A
       for (const m of materials) (m as THREE.MeshStandardMaterial).emissiveIntensity = emis;
     }
 
-    // opacity + widoczność: renderuj póki się nie wygasi do zera (lub gdy wraca)
+    // opacity + visibility: keep rendering until it fades to zero (or while it comes back)
     const op = THREE.MathUtils.damp(opacityRef.current, opacityTargetRef.current, 7, delta);
     if (Math.abs(op - opacityRef.current) >= 0.0005) {
       opacityRef.current = op;
@@ -146,7 +146,7 @@ function AssemblyPart({ part, url, hovered, hasVariants, onHover, onUnhover }: A
     }
     const g = groupRef.current;
     if (g) {
-      // Przestań renderować dopiero po wygaśnięciu; pokaż z powrotem gdy wraca.
+      // Stop rendering only once faded out; show again when it comes back.
       g.visible = op > 0.01 || opacityTargetRef.current > 0;
       const x = REDUCED_MOTION.matches
         ? offsetTargetRef.current
@@ -154,8 +154,8 @@ function AssemblyPart({ part, url, hovered, hasVariants, onHover, onUnhover }: A
       if (Math.abs(x - g.position.x) >= 0.00002) g.position.x = x;
     }
 
-    // Raycast OFF natychmiast gdy część ma się chować — żeby ukryty montaż nie
-    // przechwytywał kliknięć w warianty (opacity 0 nadal jest raycastowalne).
+    // Raycast OFF at once when the part is about to hide, so the hidden assembly
+    // doesn't catch clicks meant for the variants (opacity 0 is still raycastable).
     const off = opacityTargetRef.current === 0;
     if (off !== raycastOffRef.current) {
       raycastOffRef.current = off;
@@ -168,9 +168,9 @@ function AssemblyPart({ part, url, hovered, hasVariants, onHover, onUnhover }: A
       ref={groupRef}
       onClick={(e) => {
         e.stopPropagation();
-        if (e.delta > 5) return; // to był drag (obrót), nie klik
-        // Brak wyboru → wybierz tę część. W trybie wyboru klik w cokolwiek poza
-        // wybraną (nawet w wysunięty inny komponent) → odznacz bieżącą.
+        if (e.delta > 5) return; // that was a drag (orbit), not a click
+        // Nothing picked → pick this part. In picking mode a click on anything but
+        // the picked part (even another slid-out part) → unpick the current one.
         if (!anySelected) setSelectedPart(part);
         else if (!isSelected) setSelectedPart(null);
       }}
@@ -194,7 +194,7 @@ function AssemblyPart({ part, url, hovered, hasVariants, onHover, onUnhover }: A
 
 function AssembledPC() {
   const data = useCatalog();
-  // Jedno źródło prawdy dla hovera — brak „zawieszonych" stanów per-część.
+  // One source of truth for hover: no "stuck" per-part states.
   const [hoveredPart, setHoveredPart] = useState<PartName | null>(null);
   const outTimer = useRef<number | null>(null);
 
@@ -205,7 +205,7 @@ function AssembledPC() {
     [],
   );
 
-  // Najechanie: anuluj zaplanowane zgaszenie i ustaw aktualną część.
+  // Pointer enters: cancel the scheduled fade and set the current part.
   const onHover = (part: PartName) => {
     if (outTimer.current) {
       window.clearTimeout(outTimer.current);
@@ -214,7 +214,7 @@ function AssembledPC() {
     setHoveredPart((prev) => (prev === part ? prev : part));
     document.body.style.cursor = 'pointer';
   };
-  // Zejście: zgaś z opóźnieniem — natychmiastowy ruch nad inną częścią anuluje.
+  // Pointer leaves: fade after a delay; moving straight onto another part cancels it.
   const onUnhover = () => {
     if (outTimer.current) window.clearTimeout(outTimer.current);
     outTimer.current = window.setTimeout(() => {
@@ -244,7 +244,7 @@ function AssembledPC() {
   );
 }
 
-// --- Rząd wariantów: modele odmian wybranej części, obok siebie wzdłuż Z. ---
+// --- Variant row: models of the picked part's variants, side by side along Z. ---
 
 function VariantInspectModel({
   model,
@@ -293,14 +293,14 @@ function VariantInspectModel({
   });
 
   const [px, py, pz] = model.pivot;
-  const labelY = model.bounds[0][1] - py - 0.03; // tuż pod modelem
+  const labelY = model.bounds[0][1] - py - 0.03; // just under the model
 
   return (
     <group
       position={[0, y, z]}
       onClick={(e) => {
         e.stopPropagation();
-        if (e.delta > 5) return; // drag (obrót), nie klik
+        if (e.delta > 5) return; // drag (orbit), not a click
         setFocusedVariant(model.id);
       }}
       onPointerOver={(e) => {
@@ -313,7 +313,7 @@ function VariantInspectModel({
         document.body.style.cursor = 'default';
       }}
     >
-      {/* Wycentrowanie modelu: pivot inspekcji w origin grupy (README). */}
+      {/* Centering the model: the inspection pivot at the group's origin (README). */}
       <group position={[-px, -py, -pz]}>
         <primitive object={object} />
       </group>
@@ -347,13 +347,13 @@ function VariantRow() {
   );
 }
 
-// Minimalny interfejs OrbitControls, którego potrzebuje rig.
+// The minimal OrbitControls interface the rig needs.
 type OrbitLike = { target: THREE.Vector3; update: () => void };
 
 /**
- * Przelot kamery: na zmianę selectedPart animuje (GSAP) target OrbitControls
- * do środka części i podjeżdża kamerą na dystans dobrany z bounds, zachowując
- * bieżący kąt orbity. Odznaczenie → powrót do widoku całego PC.
+  * Camera flight: when selectedPart changes, animates (GSAP) the OrbitControls target
+  * to the middle of the part and moves the camera in to a distance chosen from its
+  * bounds, keeping the current orbit angle. Unpicking → back to the whole-PC view.
  */
 function CameraRig() {
   const data = useCatalog();
@@ -372,8 +372,8 @@ function CameraRig() {
     if (selectedPart) {
       const layout = variantRowLayout(data, selectedPart);
       if (layout) {
-        // Część z wariantami → origin obrotu na WYBRANYM wariancie (reszta rzędu
-        // zostaje widoczna). Dystans kadruje cały rząd.
+        // Part with variants → orbit origin on the PICKED variant (the rest of the row
+        // stays visible). The distance frames the whole row.
         const focusId = focusedVariant ?? layout.models[0]?.id;
         const idx = Math.max(
           0,
@@ -382,7 +382,7 @@ function CameraRig() {
         const m = layout.models[idx];
         const c = centerOf(m.bounds);
         const p = m.pivot;
-        // Środek modelu w świecie: grupa w [0, y, z], wnętrze przesunięte o -pivot.
+        // Middle of the model in world space: group at [0, y, z], contents shifted by -pivot.
         targetVec = new THREE.Vector3(
           c[0] - p[0],
           layout.y + (c[1] - p[1]),
@@ -396,7 +396,7 @@ function CameraRig() {
       } else {
         const asset = data.assemblyByPart.get(selectedPart);
         if (!asset) return;
-        // Target na WYSUNIĘTEJ pozycji części (środek + offset X).
+        // Target at the part's SLID-OUT position (middle + X offset).
         const [cx, cy, cz] = boundsCenter(asset);
         targetVec = new THREE.Vector3(cx + extractOffsetX(selectedPart, true), cy, cz);
         const [sx, sy, sz] = boundsSize(asset);
@@ -409,10 +409,10 @@ function CameraRig() {
       distance = DEFAULT_VIEW_DISTANCE;
     }
 
-    // Pozycja docelowa kamery — zawsze wyrównana do SELECT_EULER (tak samo przy
-    // wyborze i przy wycofaniu zaznaczenia). Kierunek = lokalne -Z obrócone
-    // Eulerem; kamerę stawiamy po przeciwnej stronie targetu, OrbitControls
-    // (lookAt + up=+Y) odtwarza ten sam kąt.
+    // Camera target position: always aligned to SELECT_EULER (the same when
+    // picking and when unpicking). Direction = local -Z rotated by the
+    // Euler; the camera goes on the far side of the target, and OrbitControls
+    // (lookAt + up=+Y) reproduces the same angle.
     const forward = new THREE.Vector3(0, 0, -1).applyEuler(SELECT_EULER);
     const camDest = targetVec.clone().addScaledVector(forward, -distance);
 
@@ -449,7 +449,7 @@ function CameraRig() {
   return null;
 }
 
-// Cień kontaktowy tylko w widoku całego PC (znika przy inspekcji floatującego rzędu).
+// Contact shadow only in the whole-PC view (gone while inspecting the floating row).
 function GroundShadow() {
   const anySelected = useAppStore((s) => s.selectedPart !== null);
   if (anySelected) return null;
@@ -467,7 +467,7 @@ function GroundShadow() {
 
 export default function ExploreScene() {
   const setSelectedPart = useAppStore((s) => s.setSelectedPart);
-  // Pozycja wciśnięcia LPM — do odróżnienia KLIKU od DRAG-a (obrotu).
+  // Where the left button went down: to tell a CLICK from a DRAG (orbit).
   const downPos = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
@@ -482,38 +482,38 @@ export default function ExploreScene() {
     <Canvas
       camera={{ position: [0.55, 0.45, 0.75], fov: 45, near: 0.01 }}
       dpr={[1, 2]}
-      // Odznaczenie tylko na KLIK poza modelem — nie po puszczeniu drag-a
-      // (obrót kończący się poza sprzętem nie ma odznaczać).
+      // Unpick only on a CLICK off the model, not on releasing a drag
+      // (an orbit that ends off the hardware shouldn't unpick).
       onPointerMissed={(e) => {
         const d = downPos.current;
         const moved = d ? Math.hypot(e.clientX - d.x, e.clientY - d.y) : 0;
         if (moved < 6) setSelectedPart(null);
       }}
     >
-      {/* Oświetlenie offline. Zamiast samych directionali — IBL z Lightformerów
-          (renderowane w locie do cubemapy, bez HDRI z sieci): daje metalowi co
-          odbijać i naturalne wypełnienie. Direct key dokłada ostry światłocień. */}
+      {/* Offline lighting. Instead of directional lights alone: IBL from Lightformers
+          (rendered on the fly into a cubemap, no HDRI from the network) gives metal something
+          to reflect and a natural fill. The direct key adds crisp light and shade. */}
       <ambientLight intensity={0.3} />
-      {/* Key — ciepły, z góry (kierunek klosza), lekko ku kamerze. */}
+      {/* Key: warm, from above (the lamp shade's direction), angled slightly toward the camera. */}
       <directionalLight position={[0.4, 6, 1.6]} intensity={1.8} color={THEME.lampSoft} />
 
       <Environment resolution={256} frames={1}>
-        {/* Klosz lampy — duża, ciepła, jasna płaszczyzna nad modelem. */}
+        {/* Lamp shade: a big, warm, bright plane above the model. */}
         <Lightformer form="rect" intensity={3} color={THEME.lampSoft} position={[0, 5, 0.5]} scale={[8, 3, 1]} />
-        {/* Fill lewy — ciepły (orange/81). */}
+        {/* Left fill: warm (orange/81). */}
         <Lightformer form="rect" intensity={1.2} color={THEME.lamp} position={[-5, 1.5, 1]} scale={[5, 5, 1]} />
-        {/* Fill prawy/przedni — prawie biały, żywe odbicia na metalu. */}
+        {/* Right/front fill: nearly white, lively reflections on metal. */}
         <Lightformer form="rect" intensity={1.4} color={THEME.lampFill} position={[4, 1, 4]} scale={[5, 5, 1]} />
-        {/* Rim z tyłu — chłodny kontur odcinający od tła. */}
+        {/* Rim at the back: a cool outline that lifts it off the background. */}
         <Lightformer form="rect" intensity={1} color={THEME.sky} position={[0, 2.5, -5]} scale={[8, 4, 1]} />
-        {/* Otoczenie — ciemne ciepłe, żeby metal nie odbijał czerni. */}
+        {/* Surroundings: dark and warm, so metal doesn't reflect black. */}
         <Lightformer form="rect" intensity={0.3} color={THEME.floorBounce} position={[0, -3, 0]} scale={[12, 12, 1]} />
       </Environment>
 
       <Suspense fallback={<LoadingScreen />}>
         <AssembledPC />
         <CameraRig />
-        {/* Rząd wariantów ładuje się leniwie — własny Suspense, by nie migać sceną. */}
+        {/* The variant row loads lazily: its own Suspense, so the scene doesn't flash. */}
         <Suspense fallback={null}>
           <VariantRow />
         </Suspense>
@@ -526,7 +526,7 @@ export default function ExploreScene() {
         enablePan={false}
         minDistance={0.1}
         maxDistance={2.5}
-        // 135° = poziom (90°) + 45° z dołu. Góra bez ograniczeń.
+        // 135° = horizontal (90°) + 45° from below. No limit at the top.
         maxPolarAngle={(3 * Math.PI) / 4}
       />
     </Canvas>

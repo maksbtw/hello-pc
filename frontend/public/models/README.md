@@ -1,71 +1,74 @@
-# Modele 3D PC Workshop
+# PC Workshop 3D models
 
-Zestaw obejmuje osiem dostarczonych części PC oraz **11 nowych modeli wariantów
-z głównego README**. Modele są bez marek, w metrach, z lokalnymi materiałami PBR.
-Nie wymagają tekstur, CDN, Draco ani innych dekoderów.
+The set covers the eight supplied PC parts plus **11 new variant models from the main
+README**. The models are unbranded, in meters, with local PBR materials. They need no
+textures, CDN, Draco or other decoders.
 
-## Pliki i warianty
+## Files and variants
 
-| Część | Wariant | Plik | Pochodzenie |
+| Part | Variant | File | Origin |
 |---|---|---|---|
-| CPU | Desktopowy | `cpu.glb` | dostarczony zestaw |
-| CPU | Laptopowy | `cpu-mobile.glb` | nowy |
-| CPU | Serwerowy | `cpu-server.glb` | nowy |
-| GPU | Dedykowana | `gpu.glb` | dostarczony zestaw |
-| GPU | iGPU — schemat obszaru wewnątrz CPU | `gpu-integrated.glb` | nowy |
-| RAM | DDR4 | `ram-ddr4.glb` | nowy |
-| RAM | DDR5 | `ram-ddr5.glb` | nowy |
-| Dysk (`SSD`) | HDD z odsłoniętym wnętrzem | `hdd.glb` | nowy |
-| Dysk (`SSD`) | SSD SATA 2,5″ | `ssd-sata.glb` | nowy |
-| Dysk (`SSD`) | SSD M.2 NVMe | `ssd.glb` | dostarczony zestaw |
-| Płyta główna | ATX | `motherboard.glb` | dostarczony zestaw |
-| Płyta główna | microATX | `motherboard-micro-atx.glb` | nowy |
-| Płyta główna | Mini-ITX | `motherboard-mini-itx.glb` | nowy |
-| Monitor | IPS | `monitor-ips.glb` | nowy |
-| Monitor | OLED | `monitor-oled.glb` | nowy |
-| Zasilacz | domyślny | `psu.glb` | dostarczony zestaw |
-| Obudowa | domyślna | `pc-case.glb` | dostarczony zestaw |
-| Chłodzenie | domyślne | `cooler.glb` | dostarczony zestaw |
+| CPU | Desktop | `cpu.glb` | supplied set |
+| CPU | Laptop | `cpu-mobile.glb` | new |
+| CPU | Server | `cpu-server.glb` | new |
+| GPU | Dedicated | `gpu.glb` | supplied set |
+| GPU | iGPU: a diagram of the area inside the CPU | `gpu-integrated.glb` | new |
+| RAM | DDR4 | `ram-ddr4.glb` | new |
+| RAM | DDR5 | `ram-ddr5.glb` | new |
+| Drive (`SSD`) | HDD with its insides exposed | `hdd.glb` | new |
+| Drive (`SSD`) | 2.5″ SATA SSD | `ssd-sata.glb` | new |
+| Drive (`SSD`) | M.2 NVMe SSD | `ssd.glb` | supplied set |
+| Motherboard | ATX | `motherboard.glb` | supplied set |
+| Motherboard | microATX | `motherboard-micro-atx.glb` | new |
+| Motherboard | Mini-ITX | `motherboard-mini-itx.glb` | new |
+| Monitor | IPS | `monitor-ips.glb` | new |
+| Monitor | OLED | `monitor-oled.glb` | new |
+| Power supply | default | `psu.glb` | supplied set |
+| Case | default | `pc-case.glb` | supplied set |
+| Cooler | default | `cooler.glb` | supplied set |
 
-`ram.glb` to oryginalny, ogólny DIMM, zachowany do złożonego komputera. Nie przypisujemy
-mu arbitralnie standardu DDR4 lub DDR5. Osobne modele DDR4/DDR5 służą do inspektora Demo.
+`ram.glb` is the original, generic DIMM, kept for the assembled computer. We don't
+arbitrarily assign it DDR4 or DDR5. The separate DDR4/DDR5 models are for the Demo
+inspector.
 
-Monitory IPS i OLED mają wspólny poglądowy wygląd obudowy. Warianty **60 i 144 Hz**
-są opisane w `catalog.json` jako parametry, bez sztucznych różnic geometrii.
-Nie jest to przekrój budowy panelu ani demonstracja odświeżania.
+The IPS and OLED monitors share an illustrative housing. The **60 and 144 Hz** variants
+are described in `catalog.json` as parameters, with no artificial geometry differences.
+This is not a cross-section of the panel or a refresh-rate demo.
 
-Zgodnie z zawężeniem zadania powstały warianty wymienione w README. **Myszy nie ma
-w tym zestawie.** Dla obudowy, zasilacza i chłodzenia README nie podaje dodatkowych typów.
+As the task was narrowed, the variants listed in the README were made. **There is no
+mouse in this set.** The README lists no extra types for the case, power supply or cooler.
 
-## Podłączenie do Demo
+## Hooking up to the Demo
 
-- `catalog.json` mapuje `partId` i typ na plik, także cztery kombinacje panelu i Hz.
-- `assembly-manifest.json` opisuje osiem części złożonego PC.
-- `supplementary-manifest.json` zawiera granice, środek inspekcji, liczbę trójkątów
-  i zastosowanie każdego nowego modelu.
-- Główny node każdego pliku ma nazwę `Case`, `Motherboard`, `CPU`, `Cooler`, `RAM`,
-  `GPU`, `SSD`, `PSU` lub `Monitor`. HDD zachowuje `SSD` jako istniejący identyfikator
-  kategorii dysków. iGPU ma identyfikator `GPU`.
-- `PC_Case` z oryginalnego zestawu zostało przemianowane na `Case` w kopii GLB.
-- Ładowanie: `useGLTF('/models/cpu-mobile.glb')`.
+- `catalog.json` maps `partId` and type to a file, including the four panel and Hz
+  combinations.
+- `assembly-manifest.json` describes the eight parts of the assembled PC.
+- `supplementary-manifest.json` holds the bounds, inspection center, triangle count and
+  use of each new model.
+- The main node of each file is named `Case`, `Motherboard`, `CPU`, `Cooler`, `RAM`,
+  `GPU`, `SSD`, `PSU` or `Monitor`. The HDD keeps `SSD` as the existing drive category
+  identifier. The iGPU has the identifier `GPU`.
+- `PC_Case` from the original set was renamed to `Case` in the GLB copy.
+- Loading: `useGLTF('/models/cpu-mobile.glb')`.
 
-Osiem oryginalnych plików ma wspólne pozycje montażowe: dodaj je wszystkie przy
+The eight original files share assembly positions: add them all at
 `position=[0,0,0]`, `rotation=[0,0,0]`, `scale=[1,1,1]`.
 
-Nowe modele mają `usage: inspection-only` albo `peripheral`. **Nie są zamiennikami
-do automatycznego montażu w istniejącej obudowie.** Są osobnymi obiektami do oglądania
-po wyborze typu w Demo. Złożony komputer zachowuje swoją geometrię.
+The new models have `usage: inspection-only` or `peripheral`. **They are not drop-in
+replacements for automatic assembly in the existing case.** They are separate objects to
+look at after picking a type in the Demo. The assembled computer keeps its geometry.
 
-Dla inspektora sklonuj scenę modelu i odejmij od jej pozycji `inspection_pivot`
-z manifestu. Obracaj grupę z wycentrowanym modelem; oryginalna scena pozostaje
-przydatna do złożenia PC. Przy podświetlaniu klonuj także materiały.
+For the inspector, clone the model's scene and subtract the manifest's
+`inspection_pivot` from its position. Rotate the group holding the centered model; the
+original scene stays useful for assembling the PC. When highlighting, clone the
+materials too.
 
-glTF ma +Y do góry, przód w stronę −Z. Eksporter Blendera konwertuje osie;
-nie dodawaj kolejnego obrotu o 90°. Obracanie w Demo powinno obejmować także spód,
-np. styki procesora lub drugą stronę RAM.
+glTF has +Y up and the front facing −Z. Blender's exporter converts the axes; don't add
+another 90° rotation. Rotating in the Demo should include the underside too, e.g. the
+processor's contacts or the other side of the RAM.
 
-## Uwagi
+## Notes
 
-Modele są poglądowe. Rozmieszczenie pinów, kluczowanie DIMM, gniazda i układy CPU
-nie odtwarzają konkretnego produktu ani specyfikacji kompatybilności. iGPU to
-umowny podział wnętrza układu, a otwarty HDD służy pokazaniu talerzy i głowicy.
+The models are illustrative. Pin layout, DIMM keying, sockets and CPU layouts don't
+reproduce a specific product or compatibility spec. The iGPU is a notional split of the
+chip's interior, and the open HDD is there to show the platters and head.

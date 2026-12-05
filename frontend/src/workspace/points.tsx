@@ -56,8 +56,8 @@ export type Point = {
 const partJourneys: Point[] = (Object.keys(PART_JOURNEY_X) as PartName[]).map((part) => ({
   path: journeyPath(part),
   pos: [PART_JOURNEY_X[part], JOURNEY_ROW_Y],
-  label: `Podróż: ${parts[part].title}`,
-  exits: [{ to: '/explore', label: 'Do komputera' }],
+  label: `Journey: ${parts[part].title}`,
+  exits: [{ to: '/explore', label: 'To the computer' }],
   Component: () => <PartJourney part={part} />,
   Skeleton: PartJourneySkeleton,
 }));
@@ -68,7 +68,7 @@ export const POINTS: Point[] = [
     path: '/',
     pos: [0, 0],
     label: 'Start',
-    // The hero's own "Dalej" is the way out; a second one in the top bar would duplicate it.
+    // The hero's own "Next" is the way out; a second one in the top bar would duplicate it.
     exits: [],
     Component: Start,
     Skeleton: StartSkeleton,
@@ -76,10 +76,10 @@ export const POINTS: Point[] = [
   {
     path: '/tour',
     pos: [0, -1],
-    label: 'Co jest w środku',
+    label: 'What’s inside',
     exits: [
       { to: '/', label: 'Start' },
-      { to: '/explore', label: 'Do komputera' },
+      { to: '/explore', label: 'To the computer' },
     ],
     Component: Tour,
     Skeleton: TourSkeleton,
@@ -87,10 +87,10 @@ export const POINTS: Point[] = [
   {
     path: '/explore',
     pos: [0, -2],
-    label: 'Komputer',
+    label: 'Computer',
     exits: [
-      { to: '/tour', label: 'Co jest w środku' },
-      { to: '/simulation', label: 'Podróż tekstu' },
+      { to: '/tour', label: 'What’s inside' },
+      { to: '/simulation', label: 'Text journey' },
     ],
     Component: ExplorePoint,
     Skeleton: ExploreSkeleton,
@@ -99,8 +99,8 @@ export const POINTS: Point[] = [
   {
     path: '/simulation',
     pos: [0, JOURNEY_ROW_Y],
-    label: 'Podróż: od klawisza do ekranu',
-    exits: [{ to: '/explore', label: 'Do komputera' }],
+    label: 'Journey: from key to screen',
+    exits: [{ to: '/explore', label: 'To the computer' }],
     prefix: true,
     Component: SimulationPoint,
     Skeleton: SimulationSkeleton,

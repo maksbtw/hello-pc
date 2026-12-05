@@ -37,7 +37,7 @@ function SmallScreenGate() {
   return (
     <div className="flex h-full items-center justify-center p-8 text-center">
       <p className="max-w-md font-ui text-lg text-text-muted">
-        Otwórz na komputerze — PC Workshop działa na ekranach od 1280 px.
+        Open it on a computer: PC Workshop works on screens 1280 px and wider.
       </p>
     </div>
   );

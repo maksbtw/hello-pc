@@ -51,15 +51,15 @@ export default {
           soft: '#E6EEF8', // bulb, brightest glow
         },
 
-        // --- Dane w symulacji (kolory kategorii) ---
+        // --- Simulation data (category colors) ---
         data: {
-          text: '#4ADE80', // tekst/znaki (spring green/58, Shamrock)
-          bytes: '#60A5FA', // bajty (azure/68, Malibu)
-          bits: '#A78BFA', // bity (violet/76, Heliotrope)
-          instructions: '#F472B6', // instrukcje (rose/70, Persian Pink)
+          text: '#4ADE80', // text/characters (spring green/58, Shamrock)
+          bytes: '#60A5FA', // bytes (azure/68, Malibu)
+          bits: '#A78BFA', // bits (violet/76, Heliotrope)
+          instructions: '#F472B6', // instructions (rose/70, Persian Pink)
         },
 
-        // --- Stany ---
+        // --- States ---
         state: {
           success: '#4ADE80', // (Shamrock)
           info: '#60A5FA', // (Malibu)
@@ -75,7 +75,7 @@ export default {
         mono: ['"Azeret Mono Variable"', 'monospace'], // code / bytes
       },
 
-      // Skala typografii z Figmy (rozmiar + domyślny line-height).
+      // Type scale from Figma (size + default line-height).
       fontSize: {
         code: ['12px', { lineHeight: '18px' }],
         sm: ['14px', { lineHeight: '18px' }],
@@ -97,7 +97,7 @@ export default {
       },
 
       letterSpacing: {
-        upper: '0.84px', // wersaliki (Inter/Medium upper)
+        upper: '0.84px', // uppercase (Inter/Medium upper)
         wide2: '1.12px',
       },
 

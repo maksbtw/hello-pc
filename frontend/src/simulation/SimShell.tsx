@@ -4,7 +4,7 @@ import { parts } from '../data/parts';
 import { stepMeta, type IconKey, type StepMeta } from '../data/steps';
 import Scene from '../three/Scene';
 
-// Domyślny model .glb na podzespół (z katalogu Maxa). Mysz usunięta z kroków.
+// Default .glb model per part (from Max's catalog). Mouse removed from the steps.
 const STEP_MODEL: Record<IconKey, string> = {
   mouse: '',
   ssd: 'ssd.glb',
@@ -14,8 +14,8 @@ const STEP_MODEL: Record<IconKey, string> = {
   monitor: 'monitor-ips.glb',
 };
 
-// Korekta osi modelu (radiany) — zwykle 0; zostawione na wypadek modelu
-// wymagającego obrotu zanim zadziała kamera.
+// Model axis correction (radians): usually 0; kept in case a model
+// needs rotating before the camera works.
 const STEP_MODEL_ROTATION: Record<IconKey, [number, number, number]> = {
   mouse: [0, 0, 0],
   ssd: [0, 0, 0],
@@ -25,9 +25,9 @@ const STEP_MODEL_ROTATION: Record<IconKey, [number, number, number]> = {
   monitor: [0, 0, 0],
 };
 
-// Domyślny widok (pozycja kamery + target) każdego modelu — ustawiany tak,
-// by na starcie widać było „dobrą" stronę. Wartości z pcView() w DevTools.
-// CAM bazowe to [2, 1.4, 2.4]; brak wpisu → ten domyślny widok.
+// Default view (camera position + target) for each model, set so the
+// "good" side shows at the start. Values from pcView() in DevTools.
+// The base CAM is [2, 1.4, 2.4]; no entry → this default view.
 type View = { camera: [number, number, number]; target: [number, number, number] };
 const STEP_MODEL_VIEW: Partial<Record<IconKey, View>> = {
   ssd: { camera: [2.537, -0.574, -2.225], target: [0, 0, 0] },
@@ -37,8 +37,8 @@ const STEP_MODEL_VIEW: Partial<Record<IconKey, View>> = {
   monitor: { camera: [-1.933, 0.579, -2.765], target: [0, 0, 0] },
 };
 
-/** Powłoka ekranu symulacji wg template'u z Figmy:
- *  górny pasek + pasek 7 kroków + układ (lewa karta | scena + opis) + dolny pasek. */
+/** The simulation screen shell, from the Figma template:
+  *  top bar + 7-step bar + layout (left card | scene + description) + bottom bar. */
 
 interface Props {
   index: number;
@@ -46,7 +46,7 @@ interface Props {
   onPrev: () => void;
   onNext: () => void;
   onSelect: (n: number) => void;
-  children: ReactNode; // ciało lewej karty (widok kroku)
+  children: ReactNode; // body of the left card (the step view)
 }
 
 function EdgeArrow({
@@ -105,7 +105,7 @@ function StepDots({ index, total }: { index: number; total: number }) {
   );
 }
 
-// Szerokość slotu karuzeli kroków (px).
+// Width of a step carousel slot (px).
 const SLOT = 380;
 
 function StepRail({ index, onSelect }: { index: number; onSelect: (n: number) => void }) {
@@ -116,8 +116,8 @@ function StepRail({ index, onSelect }: { index: number; onSelect: (n: number) =>
     <div className="flex flex-col items-center py-5">
       <StepDots index={index} total={total} />
 
-      {/* Karuzela: cały tor przesuwa się tak, by bieżący krok był na środku.
-          Sąsiednie tytuły płynnie wjeżdżają/zjeżdżają i zmieniają skalę. */}
+      {/* Carousel: the whole track slides so the current step sits in the middle.
+          Neighboring titles glide in and out and change scale. */}
       <div className="relative mt-3 h-12 w-full overflow-hidden">
         <div
           className="absolute left-1/2 top-0 flex transition-transform duration-500 ease-out"
@@ -156,7 +156,7 @@ function StepRail({ index, onSelect }: { index: number; onSelect: (n: number) =>
 }
 
 export default function SimShell({ index, meta, onPrev, onNext, onSelect, children }: Props) {
-  // Kierunek przejścia: dalej → wjazd z prawej, wstecz → z lewej.
+  // Transition direction: next → enters from the right, back → from the left.
   const prevIndexRef = useRef(index);
   const back = index < prevIndexRef.current;
   useEffect(() => {
@@ -167,11 +167,11 @@ export default function SimShell({ index, meta, onPrev, onNext, onSelect, childr
     <div className="sim-shell-enter relative flex h-full flex-col">
       <StepRail index={index} onSelect={onSelect} />
 
-      <EdgeArrow dir="left" onClick={onPrev} label="Poprzedni krok" disabled={index === 1} />
-      <EdgeArrow dir="right" onClick={onNext} label="Następny krok" />
+      <EdgeArrow dir="left" onClick={onPrev} label="Previous step" disabled={index === 1} />
+      <EdgeArrow dir="right" onClick={onNext} label="Next step" />
 
       <div className="grid flex-1 grid-cols-[1.9fr_1fr] gap-5 overflow-y-auto overflow-x-hidden px-16 py-5">
-        {/* lewa karta: nagłówek + ciało kroku (animuje się przy zmianie kroku) */}
+        {/* left card: header + step body (animates when the step changes) */}
         <section className="glass flex flex-col overflow-hidden rounded-xl p-6">
           <div
             key={index}
@@ -181,7 +181,7 @@ export default function SimShell({ index, meta, onPrev, onNext, onSelect, childr
           </div>
         </section>
 
-        {/* prawa kolumna: model 3D (bez ramki, obracalny) + sam tekst na dole */}
+        {/* right column: 3D model (no frame, rotatable) + just the text below */}
         <aside className="flex min-h-0 flex-col">
           <div className="min-h-0 flex-1">
             <Scene

@@ -1,91 +1,91 @@
 import type { Step } from '../types/api';
 import type { PartName } from './parts';
 
-// Metadane kroków symulacji (wg template'u z Figmy). Bez poziomów.
+// Simulation step metadata (from the Figma template). No levels.
 export type IconKey = 'mouse' | 'ssd' | 'ram' | 'cpu' | 'gpu' | 'monitor';
 
 export interface StepMeta {
   id: Step['id'];
-  title: string; // tytuł kroku (pasek)
-  component: string; // krótki tag podzespołu (pasek)
-  stageLabel: string; // nazwa na „scenie" (prawy panel)
-  part: PartName; // powiązany podzespół (do jednozdaniowego opisu z parts.ts)
+  title: string; // step title (bar)
+  component: string; // short part tag (bar)
+  stageLabel: string; // name on the "stage" (right panel)
+  part: PartName; // the related part (for the one-line description from parts.ts)
   icon: IconKey;
-  descTop: string; // 1. część opisu — kontekst/„co się dzieje" (góra)
-  descBottom: string; // 2. część opisu — szczegół/„jak to działa" (dół)
+  descTop: string; // description part 1: context, "what happens" (top)
+  descBottom: string; // description part 2: detail, "how it works" (bottom)
 }
 
 export const stepMeta: StepMeta[] = [
   {
     id: 'ssd',
-    title: 'Odczyt z dysku',
+    title: 'Reading from the drive',
     component: 'SSD',
-    stageLabel: 'Dysk SSD',
+    stageLabel: 'SSD',
     part: 'SSD',
     icon: 'ssd',
     descTop:
-      'Wpisałeś tekst — teraz prześledzimy, co dzieje się z nim wewnątrz komputera. Podróż zaczyna się na dysku, bo to stamtąd komputer wczytuje program, który pokaże Twój tekst na ekranie.',
+      'You typed some text. Now let’s follow what happens to it inside the computer. The journey starts on the drive, because that’s where the computer loads the program that will show your text on the screen.',
     descBottom:
-      'Dla komputera litery to liczby.\nKażdy znak Twojego tekstu jest zapisany na dysku jako bajt — tutaj widzisz, która liczba odpowiada której literze.',
+      'To a computer, letters are numbers.\nEvery character of your text is stored on the drive as a byte. Here you can see which number stands for which letter.',
   },
   {
     id: 'ram',
-    title: 'Załadowanie do pamięci',
+    title: 'Loading into memory',
     component: 'RAM',
-    stageLabel: 'Pamięć RAM',
+    stageLabel: 'RAM',
     part: 'RAM',
     icon: 'ram',
     descTop:
-      'Dysk jest wolny, więc zanim procesor zacznie pracę, Twój tekst wraz z programem są kopiowane do pamięci RAM — szybkiej pamięci podręcznej komputera.',
+      'The drive is slow, so before the processor starts work, your text and the program are copied into RAM, the computer’s fast working memory.',
     descBottom:
-      'W RAM każdy bajt dostaje własny adres, jak numer domu na ulicy. Dzięki temu procesor może błyskawicznie sięgnąć po dowolną literę, znając tylko jej adres.',
+      'In RAM every byte gets its own address, like a house number on a street. That lets the processor reach any letter instantly, knowing only its address.',
   },
   {
     id: 'cpu-decode',
-    title: 'Dekodowanie instrukcji',
+    title: 'Decoding instructions',
     component: 'CPU',
-    stageLabel: 'Procesor (CPU)',
+    stageLabel: 'Processor (CPU)',
     part: 'CPU',
     icon: 'cpu',
     descTop:
-      'Program to lista poleceń dla procesora, zapisana jako liczby (kod maszynowy). Procesor czyta je z pamięci po kolei.',
+      'A program is a list of commands for the processor, written as numbers (machine code). The processor reads them from memory one by one.',
     descBottom:
-      'Każdą liczbę procesor dekoduje na instrukcję — proste polecenie, np. „przenieś dane" albo „wypisz tekst". Podświetlona instrukcja to ta wykonywana właśnie teraz.',
+      'The processor decodes each number into an instruction: a simple command like “move data” or “print text”. The highlighted instruction is the one running right now.',
   },
   {
     id: 'text-encode',
-    title: 'Tekst jako liczby',
+    title: 'Text as numbers',
     component: 'CPU',
-    stageLabel: 'Procesor (CPU)',
+    stageLabel: 'Processor (CPU)',
     part: 'CPU',
     icon: 'cpu',
     descTop:
-      'Skąd komputer wie, że liczba 72 to litera „H"? \nZ ustalonego kodowania UTF-8 — które każdej literze przypisuje liczbę.',
+      'How does the computer know that the number 72 is the letter “H”? \nFrom an agreed encoding, UTF-8, which gives every letter a number.',
     descBottom:
-      'Procesor operuje tylko na zerach i jedynkach, więc każda liczba to tak naprawdę ciąg bitów. \nZwykła litera zajmuje 1 bajt (8 bitów), a polskie znaki z ogonkami aż 2 bajty.',
+      'The processor only works with zeros and ones, so every number is really a string of bits. \nA plain letter takes 1 byte (8 bits), while accented letters like é take 2 bytes.',
   },
   {
     id: 'raster',
-    title: 'Rasteryzacja',
+    title: 'Rasterization',
     component: 'GPU',
-    stageLabel: 'Karta graficzna (GPU)',
+    stageLabel: 'Graphics card (GPU)',
     part: 'GPU',
     icon: 'gpu',
     descTop:
-      'Monitor nie rozumie liter — potrafi tylko zapalać punkty. Dlatego karta graficzna musi najpierw zamienić tekst na obrazek.',
+      'A monitor doesn’t understand letters. All it can do is light up dots. So the graphics card first has to turn the text into a picture.',
     descBottom:
-      'Każda litera jest rysowana z maleńkich kwadracików — pikseli, jak na kartce w kratkę. \nZapalony piksel to 1, zgaszony to 0.',
+      'Each letter is drawn from tiny squares called pixels, like on graph paper. \nA lit pixel is 1, an unlit one is 0.',
   },
   {
     id: 'display',
-    title: 'Wyświetlenie',
+    title: 'Display',
     component: 'Monitor',
     stageLabel: 'Monitor',
     part: 'Monitor',
     icon: 'monitor',
     descTop:
-      'Gotowy obraz — siatka pikseli z poprzedniego kroku — trafia do monitora przez kabel wideo.',
+      'The finished picture, the pixel grid from the previous step, travels to the monitor through the video cable.',
     descBottom:
-      'Monitor zapala piksele i odświeża obraz wiele razy na sekundę. \n Tutaj Twój tekst pojawia się na ekranie znak po znaku — tak, jak komputer go wypisuje.',
+      'The monitor lights up pixels and refreshes the picture many times per second. \nHere your text appears on the screen character by character, just as the computer prints it.',
   },
 ];

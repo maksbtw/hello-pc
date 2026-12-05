@@ -47,20 +47,20 @@
   /* Glass material edges */
   --glass-edge-rgb: 255 255 255;
 
-  /* Dane w symulacji */
+  /* Simulation data */
   --data-text: #4ade80;
   --data-bytes: #60a5fa;
   --data-bits: #a78bfa;
   --data-instructions: #f472b6;
 
-  /* Stany */
+  /* States */
   --state-success: #4ade80;
   --state-info: #60a5fa;
   --state-warning: #fbbf24;
   --state-error: #f87171;
   --state-error-strong: #ff4d4d;
 
-  /* Promienie zaokrągleń */
+  /* Corner radii */
   --radius-sm: 3px;
   --radius: 4px;
   --radius-md: 7px;
@@ -68,7 +68,7 @@
   --radius-xl: 22px;
   --radius-pill: 999px;
 
-  /* Rodziny czcionek */
+  /* Font families */
   --font-heading: 'Outfit Variable', sans-serif;
   --font-ui: 'Cabinet Grotesk', sans-serif;
   --font-mono: 'Azeret Mono Variable', monospace;
