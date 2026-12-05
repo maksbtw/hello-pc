@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { OrbitControls, Html, ContactShadows, Environment, Lightformer } from '@react-three/drei';
+import { OrbitControls, Html, ContactShadows } from '@react-three/drei';
 import { useGLTF } from '@react-three/drei';
 import gsap from 'gsap';
 import {
@@ -18,6 +18,7 @@ import type { VariantModel } from './catalog';
 import { useAppStore } from '../store/useAppStore';
 import type { PartName } from '../data/parts';
 import { THEME } from '../theme';
+import StudioLighting from './StudioLighting';
 
 // Highlight color = the design system's --accent token.
 const HIGHLIGHT_COLOR = THEME.accentInk;
@@ -84,6 +85,7 @@ function AssemblyPart({ part, url, hovered, hasVariants, onHover, onUnhover }: A
   // VariantRow shows its variants. Without variants it slides out and glows as before.
   const showExtracted = isSelected && !hasVariants;
 
+  const invalidate = useThree((s) => s.invalidate);
   const groupRef = useRef<THREE.Group>(null);
   const emisRef = useRef(0); // current emissive strength
   const opacityRef = useRef(1); // current opacity
@@ -129,12 +131,18 @@ function AssemblyPart({ part, url, hovered, hasVariants, onHover, onUnhover }: A
   opacityTargetRef.current = !anySelected || showExtracted ? 1 : 0;
   offsetTargetRef.current = extractOffsetX(part, showExtracted);
 
+  // The canvas renders on demand: a new target needs a frame to start easing toward it.
+  useEffect(() => invalidate(), [invalidate, hovered, anySelected, showExtracted]);
+
   // Ease emissive, opacity and position toward their targets (damped, frame-rate independent).
+  // While anything is still moving, ask for the next frame; once settled, the canvas idles.
   useFrame((_, delta) => {
+    let moving = false;
     // emissive
     const emis = THREE.MathUtils.damp(emisRef.current, emisTargetRef.current, 12, delta);
     if (Math.abs(emis - emisRef.current) >= 0.0005) {
       emisRef.current = emis;
+      moving = true;
       for (const m of materials) (m as THREE.MeshStandardMaterial).emissiveIntensity = emis;
     }
 
@@ -142,6 +150,7 @@ function AssemblyPart({ part, url, hovered, hasVariants, onHover, onUnhover }: A
     const op = THREE.MathUtils.damp(opacityRef.current, opacityTargetRef.current, 7, delta);
     if (Math.abs(op - opacityRef.current) >= 0.0005) {
       opacityRef.current = op;
+      moving = true;
       for (const m of materials) m.opacity = op;
     }
     const g = groupRef.current;
@@ -151,8 +160,12 @@ function AssemblyPart({ part, url, hovered, hasVariants, onHover, onUnhover }: A
       const x = REDUCED_MOTION.matches
         ? offsetTargetRef.current
         : THREE.MathUtils.damp(g.position.x, offsetTargetRef.current, 8, delta);
-      if (Math.abs(x - g.position.x) >= 0.00002) g.position.x = x;
+      if (Math.abs(x - g.position.x) >= 0.00002) {
+        g.position.x = x;
+        moving = true;
+      }
     }
+    if (moving) invalidate();
 
     // Raycast OFF at once when the part is about to hide, so the hidden assembly
     // doesn't catch clicks meant for the variants (opacity 0 is still raycastable).
@@ -258,6 +271,7 @@ function VariantInspectModel({
   const { scene } = useGLTF(modelUrl(model.file));
   const setFocusedVariant = useAppStore((s) => s.setFocusedVariant);
   const [hovered, setHovered] = useState(false);
+  const invalidate = useThree((s) => s.invalidate);
   const emisRef = useRef(0);
   const emisTargetRef = useRef(0);
 
@@ -285,11 +299,13 @@ function VariantInspectModel({
   }, [scene]);
 
   emisTargetRef.current = hovered ? 0.22 : 0;
+  useEffect(() => invalidate(), [invalidate, hovered]);
   useFrame((_, delta) => {
     const emis = THREE.MathUtils.damp(emisRef.current, emisTargetRef.current, 12, delta);
     if (Math.abs(emis - emisRef.current) < 0.0005) return;
     emisRef.current = emis;
     for (const m of materials) m.emissiveIntensity = emis;
+    invalidate(); // still easing: keep frames coming (the canvas renders on demand)
   });
 
   const [px, py, pz] = model.pivot;
@@ -490,7 +506,10 @@ function GroundShadow() {
   const anySelected = useAppStore((s) => s.selectedPart !== null);
   if (anySelected) return null;
   return (
+    // Baked, not live: the shadow re-renders only for its first frames (while parts slide
+    // back and fade in after unpicking), then stays frozen. The whole-PC view is static.
     <ContactShadows
+      frames={45}
       position={[0, 0, 0]}
       opacity={0.45}
       scale={1.4}
@@ -517,7 +536,12 @@ export default function ExploreScene() {
   return (
     <Canvas
       camera={{ position: [0.55, 0.45, 0.75], fov: 45, near: 0.01 }}
-      dpr={[1, 2]}
+      // Render only when something changes (orbit, zoom, an animation asking for frames),
+      // not 60 times a second while the model just sits there. drei's OrbitControls and
+      // the GSAP camera tweens (via controls.update) request frames themselves.
+      frameloop="demand"
+      // Retina screens: 1.5x instead of 2x is ~45% fewer pixels and looks the same here.
+      dpr={[1, 1.5]}
       // Unpick only on a CLICK off the model, not on releasing a drag
       // (an orbit that ends off the hardware shouldn't unpick).
       onPointerMissed={(e) => {
@@ -526,25 +550,7 @@ export default function ExploreScene() {
         if (moved < 6) setSelectedPart(null);
       }}
     >
-      {/* Offline lighting. Instead of directional lights alone: IBL from Lightformers
-          (rendered on the fly into a cubemap, no HDRI from the network) gives metal something
-          to reflect and a natural fill. The direct key adds crisp light and shade. */}
-      <ambientLight intensity={0.3} />
-      {/* Key: warm, from above (the lamp shade's direction), angled slightly toward the camera. */}
-      <directionalLight position={[0.4, 6, 1.6]} intensity={1.8} color={THEME.lampSoft} />
-
-      <Environment resolution={256} frames={1}>
-        {/* Lamp shade: a big, warm, bright plane above the model. */}
-        <Lightformer form="rect" intensity={3} color={THEME.lampSoft} position={[0, 5, 0.5]} scale={[8, 3, 1]} />
-        {/* Left fill: warm (orange/81). */}
-        <Lightformer form="rect" intensity={1.2} color={THEME.lamp} position={[-5, 1.5, 1]} scale={[5, 5, 1]} />
-        {/* Right/front fill: nearly white, lively reflections on metal. */}
-        <Lightformer form="rect" intensity={1.4} color={THEME.lampFill} position={[4, 1, 4]} scale={[5, 5, 1]} />
-        {/* Rim at the back: a cool outline that lifts it off the background. */}
-        <Lightformer form="rect" intensity={1} color={THEME.sky} position={[0, 2.5, -5]} scale={[8, 4, 1]} />
-        {/* Surroundings: dark and warm, so metal doesn't reflect black. */}
-        <Lightformer form="rect" intensity={0.3} color={THEME.floorBounce} position={[0, -3, 0]} scale={[12, 12, 1]} />
-      </Environment>
+      <StudioLighting />
 
       <Suspense fallback={<LoadingScreen />}>
         <AssembledPC />

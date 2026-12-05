@@ -97,7 +97,7 @@
         0.207,
         0.057
       ],
-      "triangles": 11260,
+      "triangles": 7372,
       "draw_calls": 10,
       "bounds_gltf": [
         [
@@ -112,7 +112,8 @@
         ]
       ],
       "partId": "GPU",
-      "usage": "assembly"
+      "usage": "assembly",
+      "textured": true
     },
     "cpu": {
       "file": "cpu.glb",
@@ -122,8 +123,8 @@
         0.355,
         0.106
       ],
-      "triangles": 1944,
-      "draw_calls": 3,
+      "triangles": 2592,
+      "draw_calls": 4,
       "bounds_gltf": [
         [
           -0.07540000230073929,
@@ -137,7 +138,8 @@
         ]
       ],
       "partId": "CPU",
-      "usage": "assembly"
+      "usage": "assembly",
+      "textured": true
     },
     "ram": {
       "file": "ram.glb",
@@ -172,8 +174,8 @@
         0.263,
         0.087
       ],
-      "triangles": 1464,
-      "draw_calls": 4,
+      "triangles": 1284,
+      "draw_calls": 7,
       "bounds_gltf": [
         [
           -0.07259999960660934,
@@ -187,7 +189,8 @@
         ]
       ],
       "partId": "SSD",
-      "usage": "assembly"
+      "usage": "assembly",
+      "textured": true
     },
     "psu": {
       "file": "psu.glb",

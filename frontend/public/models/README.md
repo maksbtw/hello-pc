@@ -1,8 +1,41 @@
 # PC Workshop 3D models
 
 The set covers the eight supplied PC parts plus **11 new variant models from the main
-README**. The models are unbranded, in meters, with local PBR materials. They need no
-textures, CDN, Draco or other decoders.
+README**. The models are unbranded, in meters, with local PBR materials. They need no CDN
+or Draco. Geometry is compressed with meshopt (`EXT_meshopt_compression`); drei's
+`useGLTF` decodes it out of the box.
+
+## Textured models
+
+Some models carry WebP textures (`EXT_texture_webp`: colour, roughness/metalness at half
+resolution, normal): painted PCBs (traces under the solder mask, vias, pads, silkscreen),
+laser-marked chips and printed labels. Their manifest entries have `"textured": true`.
+Each comes from a script in `assets/blender/` built on `texlib.py`; run it after the
+untextured source exists, then `npm run models:optimize <file>`.
+
+| File | Script | Source | Size (before → after) |
+|---|---|---|---|
+| `ram-ddr4.glb`, `ram-ddr5.glb` | `texture_ram.py` | `supplementary-master.blend` | 89 → 327 KB, 91 → 335 KB |
+| `ssd.glb` (M.2 NVMe, also in the assembly) | `texture_ssd.py` | `pc-original.blend` | 26 → 105 KB |
+| `ssd-sata.glb` | `texture_sata.py` | `supplementary-master.blend` | 29 → 53 KB |
+| `cpu.glb` (assembly) | `texture_cpu.py` | `pc-original.blend` | 30 → 201 KB |
+| `cpu-mobile.glb`, `cpu-server.glb`, `gpu-integrated.glb` | `texture_cpu.py` | `supplementary-master.blend` | 45 → 105, 58 → 224, 47 → 108 KB |
+| `gpu.glb` (assembly) | `texture_gpu.py` | `pc-original.blend` | 151 → 174 KB |
+
+Assembly parts keep their exact bounds (checked against `assembly-manifest.json`). The GPU
+fan rotors stay separate nodes with their pivot as the node translation. LGA packages
+(desktop, server) have painted lands instead of 3D studs; most of their texture size is
+that pad field.
+
+Re-running `build_missing_models.py` writes untextured versions again: re-run the texture
+scripts afterwards.
+
+## Compression
+
+After exporting a model from Blender into this folder, run `npm run models:optimize`
+(in `frontend/`). It compresses every `.glb` here in place and skips files that are
+already compressed. Node names and world-space bounds stay the same, so the manifests
+keep matching. See `frontend/tools/models/optimize.mjs`.
 
 ## Files and variants
 

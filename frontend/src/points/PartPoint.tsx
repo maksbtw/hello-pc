@@ -1,14 +1,18 @@
-import { useState, type ReactNode } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { parts, type PartName, type PartType } from '../data/parts';
 import { useAppStore } from '../store/useAppStore';
 import FlyLink from '../workspace/FlyLink';
 import { SkBox, SkLine } from '../workspace/Skeleton';
 
+// The 3D view pulls in three.js: a separate chunk, loaded when a part point mounts.
+const PartModelView = lazy(() => import('../three/PartModelView'));
+
 /**
  * PROTOTYPE component/peripheral points. They show how a part point works, not final
  * content:
  * - top: what the part is (description + facts, from data/parts.ts),
- * - below: its types; a type with its own deeper point (row 2) gets a "Go deeper" link.
+ * - below: its types, each with its 3D model (drag to rotate); a type with its own deeper
+ *   point (row 2) gets a "Go deeper" link.
  * Moving is vertical only (scroll / the HUD, see useScrollNav): row 1 ↔ row 2, up = back
  * to the computer. Nothing here links sideways to another column.
  */
@@ -52,10 +56,22 @@ function Facts({ facts }: { facts: string[] }) {
   );
 }
 
-function TypeCard({ type, deeper }: { type: PartType; deeper?: string }) {
+/** The type's 3D model in a fixed-height box (empty while it loads). */
+function ModelBox({ part, typeId, className }: { part: PartName; typeId: string; className: string }) {
+  return (
+    <div className={`glass-inner overflow-hidden rounded-lg ${className}`}>
+      <Suspense fallback={null}>
+        <PartModelView part={part} typeId={typeId} />
+      </Suspense>
+    </div>
+  );
+}
+
+function TypeCard({ part, type, deeper }: { part: PartName; type: PartType; deeper?: string }) {
   const params = Object.entries(type.parameters).slice(0, 3);
   return (
     <article className="glass flex flex-col gap-3 rounded-xl p-5">
+      <ModelBox part={part} typeId={type.id} className="h-40" />
       <h3 className="font-heading text-lg text-text-bright">{type.name}</h3>
       <p className="font-ui text-sm text-text-muted">{type.tagline}</p>
       <dl className="mt-1 space-y-1">
@@ -103,7 +119,7 @@ export function ComponentPoint({
         <h2 className="mb-3 font-heading text-sm text-text-dim">Types</h2>
         <div className={`grid gap-4 ${p.types.length > 2 ? 'grid-cols-3' : 'grid-cols-2'}`}>
           {p.types.map((t) => (
-            <TypeCard key={t.id} type={t} deeper={deeper[t.id]} />
+            <TypeCard key={t.id} part={part} type={t} deeper={deeper[t.id]} />
           ))}
         </div>
       </section>
@@ -150,14 +166,17 @@ export function TypeDivePoint({
           <p className="font-ui text-md text-text">{type.description[level]}</p>
           <Facts facts={type.facts} />
         </div>
-        <dl className="glass space-y-2 self-start rounded-xl p-5">
-          {Object.entries(type.parameters).map(([k, v]) => (
-            <div key={k} className="flex gap-3 font-ui text-sm">
-              <dt className="w-36 flex-none text-text-dim">{k}</dt>
-              <dd className="text-text-muted">{v}</dd>
-            </div>
-          ))}
-        </dl>
+        <div className="glass flex flex-col gap-4 self-start rounded-xl p-5">
+          <ModelBox part={part} typeId={typeId} className="h-64" />
+          <dl className="space-y-2">
+            {Object.entries(type.parameters).map(([k, v]) => (
+              <div key={k} className="flex gap-3 font-ui text-sm">
+                <dt className="w-36 flex-none text-text-dim">{k}</dt>
+                <dd className="text-text-muted">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </section>
       <FlyLink to={back.to} variant="glass" className="self-start">
         {back.label}
@@ -222,7 +241,7 @@ export function PartPointSkeleton() {
       </div>
       <div className="grid grid-cols-3 gap-4">
         {[0, 1, 2].map((i) => (
-          <SkBox key={i} className="h-44" />
+          <SkBox key={i} className="h-80" />
         ))}
       </div>
       <SkBox className="h-20" />
