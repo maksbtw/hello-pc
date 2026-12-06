@@ -19,9 +19,10 @@
   pointer-events: none;
 }
 
-/* Printed content layer: turned with the sheet, over its flat writing area. */
+/* Printed content layer: turned with the sheet, over its flat writing area. What's written on it scales with it (cqw). */
 .hp-content {
   position: absolute;
+  container-type: size;
 }
 
 /* --- PaperLink: a word written on the sheet by hand --- */
@@ -102,6 +103,32 @@
   }
 }
 
+/* --- Start: the title and what this is, in the same hand as Next and the part notes --- */
+.paper-intro {
+  position: absolute;
+}
+.paper-title,
+.paper-desc {
+  margin: 0;
+  font-family: 'Architects Daughter', cursive;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  filter: url(#chalk);
+}
+.paper-title {
+  max-width: 7.5em;
+  font-size: 4.6cqw;
+  line-height: 1.05;
+  color: rgb(244 251 252 / 0.97);
+}
+.paper-desc {
+  width: 31cqw;
+  margin-top: 1.9cqw;
+  font-size: 1.7cqw;
+  line-height: 1.35;
+  color: rgb(236 246 250 / 0.7);
+}
+
 /* --- PcDrawing: the PC, built in the same pencil --- */
 .pc-drawing {
   position: absolute;
@@ -131,11 +158,11 @@
   opacity: 0.26;
   transition-duration: 0.25s;
 }
-/* the hovered part's hidden edges, dashed as a draftsman marks them */
-.pcd-hidden {
+/* the hovered part's hidden edges, dashed as a draftsman marks them (data-solid: drawn in full) */
+.pcd-hidden > g:not([data-solid]) > g {
   opacity: 0.6;
 }
-.pcd-hidden path {
+.pcd-hidden > g:not([data-solid]) path {
   stroke-width: 0.9;
   stroke-dasharray: 6 5;
 }
@@ -169,6 +196,15 @@
   pointer-events: none;
 }
 .pc-drawing[data-hover] .pcd-hit {
+  pointer-events: all;
+}
+/* all of the board, live while it's picked */
+.pcd-board-area {
+  fill: transparent;
+  stroke: none;
+  pointer-events: none;
+}
+.pc-drawing[data-board] .pcd-board-area {
   pointer-events: all;
 }
 

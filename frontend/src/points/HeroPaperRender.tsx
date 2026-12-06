@@ -24,7 +24,8 @@ import { SheetReady } from './sheetReady';
 const FLAT = '/hero/paper-flat.webp', ROLLED = '/hero/paper.webp';
 const TEX = { front: '/hero/paper-front.webp', back: '/hero/paper-back.webp', bump: '/hero/paper-bump.webp', alpha: '/hero/paper-alpha.png' };
 const BOX = { x0: 0.035, x1: 0.965, y0: 0.06, y1: 0.95 }; // where the sheet may sit, in % of the hero
-const DELAY = 300, DURATION = 1300; // ms: a beat lying flat, then the curl
+const DELAY = 100, DURATION = 1000; // ms: a beat lying flat, then the curl
+const READY_AT = 0.5; // how far rolled when the drawing may start: it's clear of the roll
 
 const easeInOut = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
 
@@ -113,7 +114,7 @@ export default function HeroPaperRender({ children }: { children?: ReactNode }) 
   const [shown, setShown] = useState(false); // the still is ready: show mat and sheet together
   const [live, setLive] = useState(() => !!scene); // the WebGL scene has taken over from the still
   const [failed, setFailed] = useState(false);
-  const [rolled, setRolled] = useState(() => !!scene && scene.paper.roll >= 1);
+  const [rolled, setRolled] = useState(() => !!scene && scene.paper.roll >= 1); // far enough (READY_AT) for the drawing
   const useScene = !reduced && !failed;
   const ready = useScene ? rolled : shown;
 
@@ -164,8 +165,8 @@ export default function HeroPaperRender({ children }: { children?: ReactNode }) 
           const u = Math.min(1, Math.max(0, (now - start) / DURATION));
           s.paper.setRoll(easeInOut(u));
           s.paper.render();
+          if (u >= READY_AT) setRolled(true);
           if (u < 1) raf = requestAnimationFrame(tick);
-          else setRolled(true);
         };
         raf = requestAnimationFrame(tick);
       } catch (err) {

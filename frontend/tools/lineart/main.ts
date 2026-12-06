@@ -14,11 +14,13 @@ import '@fontsource/architects-daughter';
  * uncovered as parts come and go, but it's never redrawn (redrawn, it would come out with a
  * different hand wobble). We save:
  *   - parts: each part's strokes; per scene, the region where the other parts in it are in
- *     front of it (`own`, deduplicated, `ownAt` per scene); and, for sliding in, its
- *     silhouette and per keyframe (K of them) where the scene is in front of it.
+ *     front of it (`own`, deduplicated, `ownAt` per scene).
+ *   - installs: what slides in at once (the CPU, RAM and SSD go onto the board together),
+ *     its silhouette and per keyframe (K of them) where the scene is in front of it.
  *   - scenes: which parts each scene shows: the case with parts 1..s (s = 0..7); the
- *     finished PC without each hover (shown while it's out); each hover on its own (what
- *     covers what inside it, as it moves as one).
+ *     finished PC without each hover (shown while it's out); each hover on its own, then
+ *     each install of more than one part on its own (what covers what inside it, as it
+ *     moves as one).
  *   - hovers: what can be hovered (the motherboard comes out with what's mounted on it: the
  *     CPU, RAM and SSD are too small to pick on their own), how far it comes out, its
  *     silhouette and per keyframe (PK of them) where the scene is in front of it.
@@ -28,7 +30,7 @@ import '@fontsource/architects-daughter';
  * join into strokes → redraw each stroke by hand (overshoot, bow, the odd double pass).
  *
  * URL options: az, el (view angles, deg), min (shortest stroke kept), crease (deg);
- * preview: ?scene=n, ?part=i&key=j (a part going in, at a keyframe), or ?hover=h&key=j
+ * preview: ?scene=n, ?install=i&key=j (an install going in, at a keyframe), or ?hover=h&key=j
  * (silhouette in blue, where the scene is in front in red); &cover shows the scene's masks.
  */
 
@@ -51,11 +53,14 @@ const PARTS: { id: string; file: string; off: V3 }[] = [
 // what can be hovered, and how far it comes out (of its slide in). The motherboard only
 // lifts a little: the cooler and graphics card are mounted in front of it.
 const HOVERS: { id: string; parts: number[]; pull: number }[] = [
-  { id: 'motherboard', parts: [1, 2, 3, 4], pull: 0.1 },
+  { id: 'motherboard', parts: [1, 2, 3, 4], pull: 0.2 },
   { id: 'cooler', parts: [5], pull: 0.3 },
   { id: 'gpu', parts: [6], pull: 0.3 },
   { id: 'psu', parts: [7], pull: 0.3 },
 ];
+const BOARD = 0; // the motherboard's hover
+// what slides in at once, after the case: the CPU, RAM and SSD go onto the board together
+const INSTALLS: number[][] = [[1], [2, 3, 4], [5], [6], [7]];
 const K = 20; // keyframes going in (t from 1, outside, to 0, home)
 const PK = 16; // keyframes coming out on hover (t from 0 to its pull)
 const LOW = 4; // silhouettes are traced at 1/LOW of the depth resolution
@@ -427,6 +432,7 @@ const SCENES: number[][] = [
   ...ALL.map((s) => ALL.filter((i) => i <= s)),
   ...HOVERS.map((h) => ALL.filter((i) => !h.parts.includes(i))), // N_STAGES + n: the PC without hover n
   ...HOVERS.map((h) => h.parts), // N_STAGES + HOVERS.length + n: hover n on its own
+  ...INSTALLS.filter((ids) => ids.length > 1), // then each install of more than one part on its own
 ];
 const sceneParts = (s: number) => SCENES[s];
 // the finished PC as drawn (for the hover targets: what of each part you can see)
@@ -628,7 +634,7 @@ function coverOf(ids: number[], others: number[], lv = LOW) {
 }
 const soloStrokes = (ids: number[]) => chain(visibleSegs(ids.flatMap((i) => edgesByPart[i]), depthOf(ids))).flatMap((l) => draw(l));
 
-type PartOut = { id: string; strokes: Stroke[]; own: string[]; ownAt: number[]; off?: number[]; outline?: string; cover?: string[] };
+type PartOut = { id: string; strokes: Stroke[]; own: string[]; ownAt: number[]; off?: number[] };
 const parts: PartOut[] = PARTS.map((p, i) => {
   // at rest, in each scene it's in: where the rest of that scene covers it
   const own: string[] = [];
@@ -640,15 +646,18 @@ const parts: PartOut[] = PARTS.map((p, i) => {
     return k >= 0 ? k : own.push(c) - 1;
   });
   const base = { id: p.id, strokes: soloStrokes([i]), own, ownAt };
-  if (i === 0) return base;
-  // sliding in: past the parts already in
+  return i === 0 ? base : { ...base, off: [r1(shift2[i].x), r1(shift2[i].y)] };
+});
+// sliding in: past the parts already in; `alone` is its scene on its own (-1: one part)
+const installs = INSTALLS.map((ids) => {
   const cover: string[] = [];
   for (let j = 0; j < K; j++) {
-    move([i], inT(j));
-    cover.push(coverOf([i], sceneParts(i - 1), MID));
+    move(ids, inT(j));
+    cover.push(coverOf(ids, sceneParts(ids[0] - 1), MID));
   }
-  move([i], 0);
-  return { ...base, off: [r1(shift2[i].x), r1(shift2[i].y)], outline: outlineOf([i]), cover };
+  move(ids, 0);
+  const alone = ids.length > 1 ? SCENES.findIndex((sc, s) => s >= N_STAGES + 2 * HOVERS.length && sc.join() === ids.join()) : -1;
+  return { parts: ids, alone, outline: outlineOf(ids), cover };
 });
 
 const hovers = HOVERS.map((h, n) => {
@@ -668,6 +677,8 @@ const hovers = HOVERS.map((h, n) => {
     hit: grow(hull(placed), 1),
   };
 });
+// with the board out, all of it is the board's (over the cooler and graphics card too)
+const boardArea = grow(hull(HOVERS[BOARD].parts.flatMap((i) => edgesByPart[i].flatMap((e) => [proj2(e.a), proj2(e.b)]))), 2);
 
 // ---------- 7. what a draftsman adds ----------
 
@@ -733,20 +744,20 @@ for (const t of texts) {
 }
 const pad = 6;
 const viewBox = [Math.floor(x0 - pad), Math.floor(y0 - pad), Math.ceil(x1 - x0 + pad * 2), Math.ceil(y1 - y0 + pad * 2)];
-const drawing = { viewBox, stages: N_STAGES, keys: { in: K, out: PK }, scenes: SCENES, construction, parts, hovers, dims, texts };
+const drawing = { viewBox, stages: N_STAGES, keys: { in: K, out: PK }, scenes: SCENES, construction, parts, installs, hovers, board: BOARD, boardArea, dims, texts };
 
 const ms = Math.round(performance.now() - t0);
 document.getElementById('stats')!.textContent = `${parts.reduce((s, p) => s + p.strokes.length, 0)} strokes, ${parts.reduce((s, p) => s + p.own.length, 0)} rest masks, ${ms} ms, ${Math.round(JSON.stringify(drawing).length / 1024)} KB`;
 
-// preview: the finished drawing, a scene (?scene=n), a part going in (?part=i&key=j) or a
+// preview: the finished drawing, a scene (?scene=n), install i going in (?install=i&key=j) or a
 // hover coming out (?hover=n&key=j); &cover tints what covers each part at rest
-const showPart = num('part', 0), showHover = params.has('hover') ? num('hover', 0) : -1, key = num('key', 0);
-const scn = showPart ? showPart - 1 : showHover >= 0 ? N_STAGES + showHover : num('scene', N_STAGES - 1);
+const showInstall = params.has('install') ? num('install', 0) : -1, showHover = params.has('hover') ? num('hover', 0) : -1, key = num('key', 0);
+const scn = showInstall >= 0 ? INSTALLS[showInstall][0] - 1 : showHover >= 0 ? N_STAGES + showHover : num('scene', N_STAGES - 1);
 const path = (s: Stroke) => `<path d="${s.d}" stroke-width="${s.w}" opacity="${s.o}"/>`;
 const moving = (() => {
-  if (showPart) {
-    const p = parts[showPart];
-    return { ids: [showPart], t: inT(key), outline: p.outline!, cover: p.cover![key], alone: -1 };
+  if (showInstall >= 0) {
+    const m = installs[showInstall];
+    return { ids: m.parts, t: inT(key), outline: m.outline, cover: m.cover[key], alone: m.alone };
   }
   if (showHover < 0) return null;
   const h = hovers[showHover];

@@ -15,7 +15,7 @@ import * as THREE from 'three';
  * World: x right, y up, z toward the bottom of the screen (the camera looks straight down).
  */
 
-export const W = 1000, D = 600;
+export const W = 1150, D = 600; // wide enough for the title and the part notes beside the PC
 export const L = -W / 2, R = W / 2;
 export const CUT = 34; // back-left corner, cut off with scissors
 export const FOLD_T = D / 2;
@@ -384,7 +384,7 @@ export const DEFAULTS: PaperOptions = {
   bump: 1.2,
   tilt: -0.7,
   fov: 14,
-  grid: [500, 300],
+  grid: [575, 300],
   shadowMap: 4096,
 };
 /**
@@ -392,7 +392,7 @@ export const DEFAULTS: PaperOptions = {
  * stills with exactly these, from the same texture files, so still and live match 1:1:
  * the shadow's blur is in shadow-map texels, so a different map size means a different shadow.
  */
-export const PAGE_RENDER: Partial<PaperOptions> = { grid: [360, 216], shadowMap: 2048 };
+export const PAGE_RENDER: Partial<PaperOptions> = { grid: [414, 216], shadowMap: 2048 };
 const MARGIN = 46; // room round the sheet for its shadow
 
 export type Rect = { x: number; y: number; w: number; h: number };

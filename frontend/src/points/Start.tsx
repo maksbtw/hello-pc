@@ -12,18 +12,7 @@ const HERO = 'paper' as 'paper' | 'retro' | 'board';
 
 /** Landing window 1 [0, 0]: what this is + one way forward (down). */
 export function Start() {
-  if (HERO === 'paper') {
-    return (
-      <div className="relative h-full">
-        <h1 className="sr-only">See how a computer really works</h1>
-        <ChalkFilter />
-        <HeroPaperRender>
-          <PcDrawing className="-right-[3%] -top-[12%] h-[122%]" />
-          <PaperLink to="/tour" label="Next" className="bottom-[8%] left-[6%]" />
-        </HeroPaperRender>
-      </div>
-    );
-  }
+  if (HERO === 'paper') return <PaperStart />;
   if (HERO === 'retro') {
     return (
       <div className="relative h-full">
@@ -46,6 +35,26 @@ export function Start() {
           Next
         </FlyLink>
       </div>
+    </div>
+  );
+}
+
+/** The drawing sheet: the title and what this is, written by hand beside the PC. */
+function PaperStart() {
+  return (
+    <div className="relative h-full">
+      <ChalkFilter />
+      <HeroPaperRender>
+        <div className="paper-intro left-[6%] top-[2%]">
+          <h1 className="paper-title">See how a computer really works</h1>
+          <p className="paper-desc">
+            Take a computer apart in 3D and follow your text on its way: from the key all the way to
+            the pixels on the screen.
+          </p>
+        </div>
+        <PcDrawing className="-right-[3%] -top-[12%] h-[122%]" />
+        <PaperLink to="/tour" label="Next" className="bottom-[8%] left-[6%]" />
+      </HeroPaperRender>
     </div>
   );
 }

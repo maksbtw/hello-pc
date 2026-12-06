@@ -10,17 +10,21 @@ import { useSheetReady } from './sheetReady';
  * per part, swapped as parts come and go. So a line is only ever covered or uncovered, never
  * redrawn (a redrawn line would come out with a different wobble).
  *
- * Once the sheet has rolled: construction lines, then the empty case draws itself. Then the
- * parts, one at a time: each is drawn outside the open side and slides in. While it moves,
+ * Once the sheet is half rolled: construction lines, then the empty case draws itself. Then the
+ * parts, one at a time (the CPU, RAM and SSD together): each is drawn outside the open side
+ * and slides in. While it moves,
  * it hides what's behind it, and the case frame and parts already in front of it hide it
  * (the lab works out, for points along the slide, where the scene is in front). Then the
  * dimensions go on.
  *
- * After that you can hover the motherboard (with the CPU, RAM and SSD on it: too small to
- * pick on their own), the cooler, the graphics card or the power supply. The rest of the
+ * After that you can hover the motherboard (it comes out with the CPU, RAM and SSD on it),
+ * the cooler, the graphics card or the power supply. The rest of the
  * drawing goes faint, like lines half rubbed out; the part slides a little way back out
  * along its path, its hidden edges dashed the way a draftsman marks them; and a note is
  * written beside it in the same hand as the sheet's Next, with a leader line to the part.
+ *
+ * Left alone, it shows the parts itself, one after another (auto). Hovering a part takes
+ * over (manual); a while after the pointer leaves the parts, auto picks up again.
  *
  * It plays once per page load: coming back shows it built. Reduced motion shows it built
  * and still.
@@ -34,9 +38,9 @@ type Part = {
   own: string[];
   ownAt: number[];
   off?: number[];
-  outline?: string;
-  cover?: string[];
 };
+/** what slides in at once (the CPU, RAM and SSD go onto the board together) */
+type Install = { parts: number[]; alone: number; outline: string; cover: string[] };
 type Hover = {
   id: string;
   parts: number[];
@@ -70,6 +74,7 @@ const area = (p: number[][]) =>
   ) / 2;
 const partsOf = (d: Drawing) => d.parts as Part[];
 const hoversOf = (d: Drawing) => d.hovers as Hover[];
+const installsOf = (d: Drawing) => d.installs as Install[];
 
 export default function PcDrawing({ className = '' }: { className?: string }) {
   const ready = useSheetReady();
@@ -98,6 +103,9 @@ export default function PcDrawing({ className = '' }: { className?: string }) {
   const hits = hoversOf(d)
     .map((hv, n) => ({ n, hit: hv.hit }))
     .sort((a, b) => area(b.hit) - area(a.hit));
+  const off = partsOf(d)[1].off!,
+    pullB = hoversOf(d)[d.board].pull;
+  const boardOut = [off[0] * pullB, off[1] * pullB].map((v) => v.toFixed(1));
   const strokes = (list: Stroke[]) =>
     list.map((s, k) => <path key={k} d={s.d} strokeWidth={s.w} opacity={s.o} />);
 
@@ -210,6 +218,10 @@ export default function PcDrawing({ className = '' }: { className?: string }) {
       {hits.map(({ n, hit }) => (
         <polygon key={n} data-hit={n} className="pcd-hit" points={pts(hit)} />
       ))}
+      {/* all of the board once out, over the cooler and GPU too: moving across it stays on it */}
+      <g transform={`translate(${boardOut[0]} ${boardOut[1]})`}>
+        <polygon data-hit={d.board} className="pcd-board-area" points={pts(d.boardArea)} />
+      </g>
     </svg>
   );
 }
@@ -220,8 +232,8 @@ const easeInOut = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u 
 const easeOut = (u: number) => 1 - Math.pow(1 - u, 3);
 const clamp01 = (u: number) => Math.max(0, Math.min(1, u));
 const DRAW = 'cubic-bezier(.5,0,.3,1)';
-/** the note, in screen px (the drawing scales with the sheet; the note matches the Next link) */
-const NOTE = { title: 38, body: 21, width: 300, gap: 34 };
+/** the note, in px as laid out 1440 wide; it scales with the drawing, as the sheet's own words do (unit: drawing units per px there) */
+const NOTE = { title: 27, body: 16, width: 200, gap: 26, unit: 1.657 };
 /** writing the note, ms: the leader; the title [start, duration]; the lines [start, a full line, the least a line takes] */
 const WRITE = { leader: 200, title: [40, 170], lines: [230, 320, 140] };
 /** going in, the share of the slide (at the end) over which its dashed hidden edges fade out */
@@ -230,6 +242,10 @@ const SETTLE = 0.3;
 const SLIDE_OUT = 420,
   SLIDE_BACK = 460,
   RUB_OUT = 220;
+/** ms: auto, how long each part stays out; and how long after the last hover auto picks up */
+const HOLD = 4200,
+  IDLE = 6000,
+  FIRST = 1500; // once built, a while to read the title before the first part comes out
 
 /** rough length of a stroke: start to end */
 function reach(d: string) {
@@ -375,13 +391,14 @@ function play(svg: SVGSVGElement, d: Drawing, opt: { instant: boolean; still: bo
    * The two tracks hide behind each other too: while track 2 moves, the rest and track 1's
    * part are clipped by its scene clip, and its part by track 1's.
    */
-  const cross = (on: boolean) => {
-    for (const [el, clip] of [
-      [partsLayer, T2.scene],
-      [T1.up, T2.scene],
-      [T2.up, T1.scene],
+  const cross = (on: boolean, front = 1) => {
+    // between the two parts, only the one in front clips the other
+    for (const [el, clip, use] of [
+      [partsLayer, T2.scene, true],
+      [T1.up, T2.scene, front === 2],
+      [T2.up, T1.scene, front === 1],
     ] as const)
-      if (on) el.setAttribute('clip-path', clip);
+      if (on && use) el.setAttribute('clip-path', clip);
       else el.removeAttribute('clip-path');
   };
   /** pick it up out of the scene onto a track (its own clip, not the scene's), or put it back */
@@ -416,9 +433,10 @@ function play(svg: SVGSVGElement, d: Drawing, opt: { instant: boolean; still: bo
   };
   /** a part's hidden edges: the same strokes (none of the build's pencil dashes), dashed */
   offs.push(() => [T1.ghosts, T2.ghosts].forEach((g) => g.replaceChildren()));
-  const ghostOf = (ids: number[]) => {
+  const ghostOf = (ids: number[], solid = false) => {
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     g.setAttribute('display', 'none');
+    if (solid) g.setAttribute('data-solid', '');
     for (const i of ids) {
       const copy = moves[i].firstElementChild!.cloneNode(true) as SVGGElement;
       all<SVGPathElement>('path', copy).forEach((p) => {
@@ -431,12 +449,12 @@ function play(svg: SVGSVGElement, d: Drawing, opt: { instant: boolean; still: bo
     return g;
   };
   // going in, the edges it slides behind show dashed, and fade as it settles home
-  const installs: Mover[] = parts.map((p, i) => ({
-    ids: [i],
-    alone: -1,
-    outline: p.outline ?? '',
-    cover: p.cover ?? [],
-    ghost: i > 0 && !opt.instant ? ghostOf([i]) : undefined,
+  const installs: Mover[] = installsOf(d).map((m) => ({
+    ids: m.parts,
+    alone: m.alone,
+    outline: m.outline,
+    cover: m.cover,
+    ghost: opt.instant ? undefined : ghostOf(m.parts),
     fade: (t) => clamp01(t / SETTLE) * clamp01((1 - t) / 0.12),
   }));
 
@@ -451,12 +469,14 @@ function play(svg: SVGSVGElement, d: Drawing, opt: { instant: boolean; still: bo
         alone: d.stages + H + n,
         outline: hv.outline,
         cover: hv.cover,
-        ghost: ghostOf(hv.parts),
+        // the motherboard sits behind the cooler and GPU: drawn through them, not dashed
+        ghost: ghostOf(hv.parts, hv.id === 'motherboard'),
         // its hidden edges come in as it comes out, and go as it slides back under
         fade: (t) => clamp01(t / hv.pull),
       };
       return { hv, mover, info: partInfo[INFO[hv.id]] };
     });
+    const B = d.board;
     const keyOf = (t: number, pull: number) => Math.round((Math.min(t, pull) / pull) * (PK - 1));
 
     // the note
@@ -474,7 +494,7 @@ function play(svg: SVGSVGElement, d: Drawing, opt: { instant: boolean; still: bo
     /** write the note for hover n, laid out at the current scale */
     const writeNote = (n: number) => {
       const { hv, info } = hovers[n];
-      const s = 1 / svg.getScreenCTM()!.a; // drawing units per screen px
+      const s = NOTE.unit;
       const tSize = NOTE.title * s,
         bSize = NOTE.body * s,
         maxW = NOTE.width * s;
@@ -610,6 +630,10 @@ function play(svg: SVGSVGElement, d: Drawing, opt: { instant: boolean; still: bo
     let old: { n: number; t: number; end: () => void } | null = null;
     /** hovered while both tracks are busy: comes out as soon as the one going back is home */
     let next = -1;
+
+    /** the board is going back: the rest of it stops being the board's */
+    const boardGoes = () => svg.removeAttribute('data-board');
+
     const home = () => {
       stop();
       if (cur >= 0) {
@@ -624,6 +648,7 @@ function play(svg: SVGSVGElement, d: Drawing, opt: { instant: boolean; still: bo
     /** the part that's out slides back in under what's in front of it, its note rubbed out */
     const back = () => {
       stop();
+      if (cur === B) boardGoes();
       const n = cur,
         { hv, mover } = hovers[n];
       const t0 = t,
@@ -642,6 +667,7 @@ function play(svg: SVGSVGElement, d: Drawing, opt: { instant: boolean; still: bo
     const sendBack = () => {
       old?.end(); // a third part in quick succession: the one before is home already, near enough
       stop();
+      if (cur === B) boardGoes();
       const n = cur,
         { hv, mover } = hovers[n];
       const t0 = t;
@@ -650,11 +676,15 @@ function play(svg: SVGSVGElement, d: Drawing, opt: { instant: boolean; still: bo
       place(mover, t0, keyOf(t0, hv.pull), T2);
       const unwrite = rubOut(p);
       const o = { n, t: t0, end: () => {} };
+      const dim = one<SVGGElement>('.pcd-dim');
       const halt = tween(
         SLIDE_BACK,
         (u) => {
           o.t = t0 * (1 - easeInOut(u));
           place(mover, o.t, keyOf(o.t, hv.pull), T2);
+          // it fades into the dimmed rest as it goes, so nothing snaps when it lands
+          const to = Number(getComputedStyle(dim).opacity);
+          T2.up.style.opacity = (1 - (1 - to) * easeInOut(u)).toFixed(3);
         },
         () => {
           o.end();
@@ -669,6 +699,7 @@ function play(svg: SVGSVGElement, d: Drawing, opt: { instant: boolean; still: bo
         halt();
         unwrite();
         old = null;
+        T2.up.style.removeProperty('opacity');
         lift(mover, false, T2);
       };
       old = o;
@@ -695,8 +726,12 @@ function play(svg: SVGSVGElement, d: Drawing, opt: { instant: boolean; still: bo
         // another part is out: it goes back as this one comes out
         if (cur >= 0) sendBack();
         cur = n;
+        // the board picked: all of it is the board's
+        if (n === B) svg.setAttribute('data-board', '');
         setScene(d.stages + n);
         lift(mover, true);
+        // coming out, it's in front of the one going back; the motherboard sits behind them all
+        if (old && hv.id === 'motherboard') cross(true, 2);
         place(mover, t0, keyOf(t0, hv.pull));
         t = t0;
         p = 0;
@@ -723,21 +758,62 @@ function play(svg: SVGSVGElement, d: Drawing, opt: { instant: boolean; still: bo
       svg.removeAttribute('data-focus');
       back();
     };
+
+    // auto: the parts in turn, each held out a while; a hover takes over, and gives it back
+    // once the pointer has been off the parts for a while
+    let shown = -1, // the part auto showed (or was last hovered): auto goes on from the next
+      autoTimer = 0,
+      idleTimer = 0;
+    const tick = () => {
+      autoTimer = window.setTimeout(tick, HOLD);
+      if (document.hidden) return; // nothing to see: don't pile up slides
+      shown = (shown + 1) % H;
+      enter(shown);
+    };
+    const startAuto = (wait: number) => {
+      clearTimeout(idleTimer);
+      clearTimeout(autoTimer);
+      autoTimer = window.setTimeout(tick, wait);
+    };
+    const toManual = () => {
+      clearTimeout(autoTimer);
+      clearTimeout(idleTimer);
+    };
+    offs.push(toManual);
+
+    const leaveFor = (n: number) => {
+      leave(n);
+      clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => startAuto(0), IDLE);
+    };
+    const onBoard = (e: PointerEvent) =>
+      (e.relatedTarget as Element | null)?.closest?.(`[data-hit="${B}"]`);
+    const listen = (el: Element, on: () => void, off: (e: PointerEvent) => void) => {
+      el.addEventListener('pointerenter', on);
+      el.addEventListener('pointerleave', off as EventListener);
+      offs.push(() => {
+        el.removeEventListener('pointerenter', on);
+        el.removeEventListener('pointerleave', off as EventListener);
+      });
+    };
     for (const hit of all<SVGPolygonElement>('[data-hit]')) {
       const n = Number(hit.dataset.hit);
-      const on = () => enter(n),
-        off = () => leave(n);
-      hit.addEventListener('pointerenter', on);
-      hit.addEventListener('pointerleave', off);
-      offs.push(() => {
-        hit.removeEventListener('pointerenter', on);
-        hit.removeEventListener('pointerleave', off);
-      });
+      listen(
+        hit,
+        () => {
+          toManual();
+          shown = n;
+          enter(n);
+        },
+        // onto the rest of the board: still the board
+        (e) => !(n === B && onBoard(e)) && leaveFor(n),
+      );
     }
     offs.push(() => {
       stop();
       old?.end();
     });
+    startAuto(FIRST);
   };
 
   if (opt.instant) {
@@ -758,19 +834,23 @@ function play(svg: SVGSVGElement, d: Drawing, opt: { instant: boolean; still: bo
       );
       drawOn(lines, 1100, 280);
     });
-    // 2. the parts, one at a time: drawn outside the open side, slid in, landed
+    // 2. the parts, one install at a time (the CPU, RAM and SSD together): drawn outside the open side, slid in, landed
     const T0 = 1500,
       DRAWN = 330,
       SLIDE = 470,
       STEP = 830,
       K = d.keys.in;
-    installs.slice(1).forEach((m, k) => {
-      const i = k + 1,
+    installs.forEach((m, k) => {
+      const i = m.ids[m.ids.length - 1], // once it's in, the scene up to here
         T = T0 + k * STEP;
       at(T, () => {
         lift(m, true);
         place(m, 1, 0);
-        drawOn(all<SVGPathElement>('path', slots[i]), 160, 220);
+        drawOn(
+          m.ids.flatMap((j) => all<SVGPathElement>('path', slots[j])),
+          160,
+          220,
+        );
       });
       at(T + DRAWN, () =>
         tween(
@@ -787,7 +867,7 @@ function play(svg: SVGSVGElement, d: Drawing, opt: { instant: boolean; still: bo
       );
     });
     // 3. dimensions, then it's yours to hover
-    const END = T0 + (parts.length - 1) * STEP + 150;
+    const END = T0 + installs.length * STEP + 150;
     at(END, () => {
       show(layer('dims'));
       drawOn(all<SVGPathElement>('path', layer('dims')), 350, 260);
