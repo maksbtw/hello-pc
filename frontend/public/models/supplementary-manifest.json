@@ -27,57 +27,18 @@
         0.0280000027269125
       ],
       "triangles": 4091,
-      "draw_calls": 9,
-      "bytes": 218324,
+      "draw_calls": 10,
+      "bytes": 94716,
       "variant": "ips",
       "refresh_rates_hz": [
         60,
         144
       ],
       "variants_share_geometry": [
-        "ips",
-        "oled",
         "60hz",
         "144hz"
-      ]
-    },
-    "monitor-oled": {
-      "file": "monitor-oled.glb",
-      "root": "Monitor",
-      "partId": "Monitor",
-      "description": "Generic 24-inch class 16:9 OLED monitor; exterior is illustrative, not a panel cross-section",
-      "usage": "peripheral",
-      "bounds_gltf": [
-        [
-          -0.2750000059604645,
-          0.0,
-          -0.05849999561905861
-        ],
-        [
-          0.2750000059604645,
-          0.4625000059604645,
-          0.1145000010728836
-        ]
       ],
-      "inspection_pivot": [
-        0.0,
-        0.23125000298023224,
-        0.0280000027269125
-      ],
-      "triangles": 4091,
-      "draw_calls": 9,
-      "bytes": 218328,
-      "variant": "oled",
-      "refresh_rates_hz": [
-        60,
-        144
-      ],
-      "variants_share_geometry": [
-        "ips",
-        "oled",
-        "60hz",
-        "144hz"
-      ]
+      "textured": true
     },
     "hdd": {
       "file": "hdd.glb",
@@ -103,9 +64,10 @@
         -0.0018750019371509552
       ],
       "triangles": 4888,
-      "draw_calls": 6,
-      "bytes": 213688,
-      "variant": "hdd"
+      "draw_calls": 7,
+      "bytes": 98980,
+      "variant": "hdd",
+      "textured": true
     },
     "ssd-sata": {
       "file": "ssd-sata.glb",
@@ -130,10 +92,11 @@
         0.003782500047236681,
         -0.0016249995678663254
       ],
-      "triangles": 1771,
-      "draw_calls": 7,
-      "bytes": 87260,
-      "variant": "sata"
+      "triangles": 1572,
+      "draw_calls": 5,
+      "bytes": 54756,
+      "variant": "sata",
+      "textured": true
     },
     "cpu-mobile": {
       "file": "cpu-mobile.glb",
@@ -158,10 +121,11 @@
         0.001850000087870285,
         0.0
       ],
-      "triangles": 3928,
+      "triangles": 4132,
       "draw_calls": 5,
-      "bytes": 155292,
-      "variant": "mobile"
+      "bytes": 107960,
+      "variant": "mobile",
+      "textured": true
     },
     "cpu-server": {
       "file": "cpu-server.glb",
@@ -172,24 +136,25 @@
       "bounds_gltf": [
         [
           -0.03750000149011612,
-          -0.0003000000142492354,
+          0.0,
           -0.028999999165534973
         ],
         [
           0.03750000149011612,
-          0.0071000000461936,
+          0.00699999975040555,
           0.028999999165534973
         ]
       ],
       "inspection_pivot": [
         0.0,
-        0.003400000015972182,
+        0.003499999875202775,
         0.0
       ],
-      "triangles": 6121,
-      "draw_calls": 4,
-      "bytes": 220524,
-      "variant": "server"
+      "triangles": 1096,
+      "draw_calls": 3,
+      "bytes": 229856,
+      "variant": "server",
+      "textured": true
     },
     "gpu-integrated": {
       "file": "gpu-integrated.glb",
@@ -214,10 +179,11 @@
         0.0020999998960178345,
         0.0
       ],
-      "triangles": 4088,
-      "draw_calls": 7,
-      "bytes": 162528,
-      "variant": "integrated"
+      "triangles": 4292,
+      "draw_calls": 8,
+      "bytes": 111000,
+      "variant": "integrated",
+      "textured": true
     },
     "ram-ddr4": {
       "file": "ram-ddr4.glb",
@@ -229,7 +195,7 @@
         [
           -0.06650000065565109,
           0.0020000000949949026,
-          -0.0031000005546957254
+          -0.0027000000700354576
         ],
         [
           0.06650000065565109,
@@ -240,12 +206,13 @@
       "inspection_pivot": [
         0.0,
         0.017499999958090484,
-        -0.00020000024233013391
+        0.0
       ],
-      "triangles": 6347,
+      "triangles": 7768,
       "draw_calls": 7,
-      "bytes": 348676,
-      "variant": "ddr4"
+      "bytes": 336408,
+      "variant": "ddr4",
+      "textured": true
     },
     "ram-ddr5": {
       "file": "ram-ddr5.glb",
@@ -257,7 +224,7 @@
         [
           -0.06650000065565109,
           0.0020000000949949026,
-          -0.0031000005546957254
+          -0.0027000000700354576
         ],
         [
           0.06650000065565109,
@@ -268,12 +235,13 @@
       "inspection_pivot": [
         0.0,
         0.017499999958090484,
-        -0.00020000024233013391
+        0.0
       ],
-      "triangles": 6525,
-      "draw_calls": 7,
-      "bytes": 358868,
-      "variant": "ddr5"
+      "triangles": 8236,
+      "draw_calls": 8,
+      "bytes": 345188,
+      "variant": "ddr5",
+      "textured": true
     },
     "motherboard-micro-atx": {
       "file": "motherboard-micro-atx.glb",
@@ -298,10 +266,11 @@
         0.014499999582767487,
         0.0
       ],
-      "triangles": 15637,
-      "draw_calls": 10,
-      "bytes": 831680,
-      "variant": "micro-atx"
+      "triangles": 15160,
+      "draw_calls": 7,
+      "bytes": 374156,
+      "variant": "micro-atx",
+      "textured": true
     },
     "motherboard-mini-itx": {
       "file": "motherboard-mini-itx.glb",
@@ -326,10 +295,11 @@
         0.014499999582767487,
         0.0
       ],
-      "triangles": 10687,
-      "draw_calls": 10,
-      "bytes": 563468,
-      "variant": "mini-itx"
+      "triangles": 10336,
+      "draw_calls": 7,
+      "bytes": 225432,
+      "variant": "mini-itx",
+      "textured": true
     }
   }
 }

@@ -65,6 +65,7 @@ export type View = { camera: [number, number, number]; target: [number, number, 
 /** When the model changes, sets the camera and target to that model's default view. */
 function ViewReset({ dep, view }: { dep: string; view?: View }) {
   const camera = useThree((s) => s.camera);
+  const invalidate = useThree((s) => s.invalidate);
   const controls = useThree((s) => s.controls) as
     | { target: THREE.Vector3; update: () => void }
     | null;
@@ -77,7 +78,8 @@ function ViewReset({ dep, view }: { dep: string; view?: View }) {
       controls.target.set(tgt[0], tgt[1], tgt[2]);
       controls.update();
     }
-  }, [dep, camera, controls, view]);
+    invalidate(); // the canvas renders on demand
+  }, [dep, camera, controls, view, invalidate]);
   return null;
 }
 
@@ -118,7 +120,12 @@ export interface SceneProps {
 
 export default function Scene({ modelUrl, rotation = [0, 0, 0], view }: SceneProps) {
   return (
-    <Canvas camera={{ position: view?.camera ?? CAM, fov: 45, near: 0.01 }} dpr={[1, 2]}>
+    // On demand: a static model needs a frame only when it's rotated or swapped.
+    <Canvas
+      camera={{ position: view?.camera ?? CAM, fov: 45, near: 0.01 }}
+      frameloop="demand"
+      dpr={[1, 1.5]}
+    >
       {/* Offline lighting (PBR materials without an env map look dark). */}
       <ambientLight intensity={0.9} />
       <directionalLight position={[3, 5, 2]} intensity={2.4} />

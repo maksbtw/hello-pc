@@ -9,7 +9,7 @@ export default function NotFound() {
         <h1 className="font-heading text-2xl text-text-bright">There’s no such place</h1>
         <p className="font-ui text-base text-text-muted">This address doesn’t lead to any part of the table.</p>
         <Link
-          to="/"
+          to="/start"
           className="mt-4 rounded-pill bg-accent px-5 py-2.5 font-ui text-sm font-medium text-accent-on shadow-edge transition-colors hover:bg-accent-bright"
         >
           Back to start

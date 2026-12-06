@@ -9,10 +9,10 @@ import { SkBox, SkLine } from '../workspace/Skeleton';
 export function ExploreSkeleton() {
   return (
     <div className="relative h-full w-full">
-      <div className="absolute inset-y-0 left-0 right-[392px] flex items-center justify-center">
+      <div className="absolute inset-y-0 left-0 right-[564px] flex items-center justify-center">
         <SkBox className="h-[58%] w-[34%]" />
       </div>
-      <SkBox className="absolute bottom-4 right-4 top-4 flex w-[360px] flex-col gap-3 p-6">
+      <SkBox className="absolute bottom-4 right-[188px] top-4 flex w-[360px] flex-col gap-3 p-6">
         <SkLine className="h-7 w-1/2" />
         <SkLine className="w-11/12" />
         <SkLine className="w-3/4" />

@@ -32,7 +32,3 @@ export const cameraTransform = ([x, y]: Vec) => `translate3d(${-x * 100}%, ${y *
 
 /** Position of a cell inside the world layer. */
 export const cellStyle = ([x, y]: Vec) => ({ left: `${x * 100}%`, top: `${-y * 100}%` });
-
-/** Table texture offset for camera position `pos` (the texture slides with the camera). */
-export const bgPosition = ([x, y]: Vec, el: HTMLElement) =>
-  `${-x * el.clientWidth}px ${y * el.clientHeight}px`;

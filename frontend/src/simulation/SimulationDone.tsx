@@ -21,13 +21,13 @@ export default function SimulationDone() {
 
       <div className="mt-2 flex gap-4 font-ui text-sm">
         <button
-          onClick={() => navigate('/simulation')}
+          onClick={() => navigate('/main-journey')}
           className="rounded-md bg-accent px-6 py-3 font-semibold text-accent-on shadow-edge hover:bg-accent-bright"
         >
           Try again
         </button>
         <button
-          onClick={() => navigate('/explore')}
+          onClick={() => navigate('/app')}
           className="glass-inner rounded-md px-6 py-3 text-text-muted hover:text-text"
         >
           Go to the demo

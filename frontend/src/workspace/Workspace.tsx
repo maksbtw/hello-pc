@@ -1,18 +1,26 @@
 import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Route, Routes, useLocation, type Location } from 'react-router-dom';
-import { POINTS, pointFor, type Point } from './points';
-import {
-  bgPosition,
-  cameraTransform,
-  cellStyle,
-  durationFor,
-  EASING,
-  isPassedBy,
-  type Vec,
-} from './geometry';
+import { POINTS, navFor, pointFor, type Point } from './points';
+import { cameraTransform, cellStyle, durationFor, EASING, isPassedBy, type Vec } from './geometry';
 import NotFound from '../points/NotFound';
 import MatDecals from './MatDecals';
+import MapHud from './MapHud';
+import { useScrollNav } from './useScrollNav';
+import { makeMatTileDataUrl, MAT_TILE_PX } from './matTile';
 import './workspace.css';
+
+// The mat covers every cell around the points (one cell of margin), like the decals.
+const MAT_AREA = (() => {
+  const xs = POINTS.map((p) => p.pos[0]);
+  const ys = POINTS.map((p) => p.pos[1]);
+  const minX = Math.min(...xs) - 1;
+  const maxY = Math.max(...ys) + 1;
+  return {
+    ...cellStyle([minX, maxY]),
+    width: `${(Math.max(...xs) + 1 - minX + 1) * 100}%`,
+    height: `${(maxY - (Math.min(...ys) - 1) + 1) * 100}%`,
+  };
+})();
 
 /**
  * "Camera over a table" navigation (design: Maksym's prototype, ported from Next.js).
@@ -38,6 +46,9 @@ export default function Workspace() {
   // Opening a URL directly (or reloading) starts on that point, no animation.
   const [settled, setSettled] = useState<Point>(() => target ?? POINTS[0]);
   const [flight, setFlight] = useState<Flight | null>(null);
+
+  // Baked once: the slightly-imperfect mat grid tile (Droga A). See matTile.ts.
+  const [matTile] = useState(() => makeMatTileDataUrl());
 
   const rootRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
@@ -71,7 +82,6 @@ export default function Workspace() {
   //    destination's first paint doesn't compete with the animation, then move.
   useLayoutEffect(() => {
     if (!flight) return;
-    const root = rootRef.current!;
     const world = worldRef.current!;
     const { from, to } = flight;
     let cancelled = false;
@@ -80,7 +90,6 @@ export default function Workspace() {
     const land = () => {
       if (cancelled) return;
       world.style.transform = cameraTransform(to.pos);
-      root.style.backgroundPosition = bgPosition(to.pos, root);
       settledLocation.current = flight.toLocation;
       focusOnLand.current = true;
       setSettled(to);
@@ -99,17 +108,11 @@ export default function Workspace() {
           easing: EASING,
           fill: 'forwards',
         };
+        // Only a transform moves (the mat texture lives in the world layer): the compositor
+        // slides it, nothing is repainted per frame.
         anims.push(
           world.animate(
             [{ transform: cameraTransform(from.pos) }, { transform: cameraTransform(to.pos) }],
-            opts,
-          ),
-          // The table texture slides in sync, so empty cells feel like the same surface.
-          root.animate(
-            [
-              { backgroundPosition: bgPosition(from.pos, root) },
-              { backgroundPosition: bgPosition(to.pos, root) },
-            ],
             opts,
           ),
         );
@@ -137,17 +140,6 @@ export default function Workspace() {
     cellRefs.current.get(settled.path)?.focus({ preventScroll: true });
   }, [settled, flight]);
 
-  // Keep the texture aligned after resizes (the transform uses %, so it needs nothing).
-  useEffect(() => {
-    const root = rootRef.current!;
-    const sync = () => {
-      if (!flight) root.style.backgroundPosition = bgPosition(settled.pos, root);
-    };
-    sync();
-    window.addEventListener('resize', sync);
-    return () => window.removeEventListener('resize', sync);
-  }, [settled, flight]);
-
   const live: [Point, Location][] = flight
     ? [
         [flight.from, flight.fromLocation],
@@ -156,9 +148,35 @@ export default function Workspace() {
     : [[settled, target === settled ? location : settledLocation.current]];
   const camera = flight ? flight.from.pos : settled.pos;
 
+  // Scroll / ↑↓ fly within the current column. Off from the moment the URL points
+  // elsewhere until landing (incl. the render before the flight is planned), and on an
+  // unknown URL.
+  useScrollNav(
+    rootRef,
+    !flight && target && target === settled ? navFor(target, location.pathname) : null,
+  );
+
+  // The HUD already shows where you're going, so it doesn't lag behind the flight.
+  const hudPoint = flight?.to ?? target ?? settled;
+  const hudPath = flight
+    ? flight.toLocation.pathname
+    : target
+      ? location.pathname
+      : settledLocation.current.pathname;
+
   return (
     <div ref={rootRef} className="ws-root" data-moving={flight ? '' : undefined}>
       <div ref={worldRef} className="ws-world" style={{ transform: cameraTransform(camera) }}>
+        {/* The mat texture, pinned to the table: it slides with the camera for free. */}
+        <div
+          className="ws-mat"
+          style={{
+            ...MAT_AREA,
+            backgroundImage: matTile ? `url(${matTile})` : undefined,
+            backgroundSize: `${MAT_TILE_PX}px ${MAT_TILE_PX}px`,
+          }}
+          aria-hidden
+        />
         {/* PROTOTYPE: scattered "mess" on the working surface, seeded per cell. */}
         <MatDecals />
         {flight?.passed.map((p) => (
@@ -188,6 +206,7 @@ export default function Workspace() {
           </Cell>
         ))}
       </div>
+      <MapHud current={hudPoint} path={hudPath} nav={navFor(hudPoint, hudPath)} />
       {!target && <NotFound />}
     </div>
   );
