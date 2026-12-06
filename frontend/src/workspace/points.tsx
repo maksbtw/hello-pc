@@ -67,6 +67,8 @@ export type Point = {
   Component: ComponentType;
   /** Cheap placeholder in the same shape: shown when the camera only flies past. */
   Skeleton: ComponentType;
+  /** No minimap in the corner (/start, and the map's own screen: mapScreen.tsx). */
+  noMinimap?: boolean;
 };
 
 /** Row of the main journey and the first row of components/peripherals (under /app). */
@@ -114,6 +116,8 @@ export const POINTS: Point[] = [
     nav: { down: '/about' },
     Component: Start,
     Skeleton: StartSkeleton,
+    // The showcase stays clean: its sheet has its own Next.
+    noMinimap: true,
   },
   {
     path: '/about',
@@ -128,6 +132,7 @@ export const POINTS: Point[] = [
     path: APP_PATH,
     pos: [0, -2],
     label: 'Computer',
+    short: 'PC',
     zone: 'landing',
     // No down: the journey and the parts are entered from the content (panel / model).
     nav: { up: '/about' },
@@ -259,4 +264,6 @@ if (import.meta.env.DEV) {
       if (to && !POINTS.some((q) => q.path === to)) throw new Error(`${p.path}: nav to unknown ${to}`);
     }
   }
+  // For the miniatures' prerender script (tools/overview/shots.mjs).
+  (window as unknown as { __POINT_PATHS__: string[] }).__POINT_PATHS__ = POINTS.map((p) => p.path);
 }

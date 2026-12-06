@@ -2,6 +2,7 @@
 // SERVED from public/models/ (fetched at runtime: Vite doesn't support importing
 // from public/). Gives the Explore scene the list of clickable assembly parts, model
 // URLs, variants and pivots/bounds for the camera focus. Loads through Suspense.
+import './loadingSignal';
 import { useGLTF } from '@react-three/drei';
 import { parts } from '../data/parts';
 import type { PartName } from '../data/parts';

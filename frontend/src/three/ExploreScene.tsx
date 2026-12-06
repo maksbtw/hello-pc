@@ -407,6 +407,9 @@ export default function ExploreScene() {
 
   return (
     <Canvas
+      // Measure the layout box, not the on-screen one: the table's overview scales cells down,
+      // and a canvas measured then would stay that small.
+      resize={{ offsetSize: true }}
       camera={{ position: [0.4, 1.3, 0], fov: FOV, near: 0.05 }}
       // Soft shadow maps from the one light. They re-render only with the scene.
       shadows

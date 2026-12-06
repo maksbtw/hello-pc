@@ -1,0 +1,131 @@
+/* PROTOTYPE: the camera lifted off the table (Overview.tsx). One viewport-sized layer over the
+   cell you lift off: the table scaled down, the zones in chalk, the names. */
+
+.ov-layer {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  font-family: 'Architects Daughter', cursive;
+  color: rgb(236 246 250 / 0.9);
+}
+
+/* The mat under it all: not scaled, its grid sized and shifted with the camera (Overview.tsx). */
+.ov-mat {
+  position: absolute;
+  inset: 0;
+  background-color: #285a46; /* the mat (workspace.css) */
+}
+.ov-mat-grid {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+}
+/* Far off: the mat's grid at a tenth of its density, bold and faint lines one crisp pixel wide,
+   in the mat's line colors (matTile.ts). Layer order as in Overview.tsx (matAt). */
+.ov-mat-grid.is-coarse {
+  background-image:
+    linear-gradient(to right, rgb(222 240 232 / 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(222 240 232 / 0.2) 1px, transparent 1px),
+    linear-gradient(to right, rgb(222 240 232 / 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(222 240 232 / 0.09) 1px, transparent 1px);
+}
+
+/* The table's screens, each in its slot (Overview.tsx). */
+.ov-table {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ov-shot {
+  position: absolute;
+  object-fit: contain;
+  object-position: top center;
+  user-select: none;
+  /* A layer of its own: one texture, moved and scaled by the compositor at any zoom. */
+  will-change: transform;
+  transition:
+    translate 0.15s ease-out,
+    opacity 0.3s;
+}
+.ov-shot[data-hover] {
+  translate: 0 -2.5%;
+  filter: drop-shadow(0 30px 30px rgb(0 0 0 / 0.45));
+}
+.ov-shot[data-gone] {
+  opacity: 0;
+}
+
+/* A zone: a chalk frame round its points' cells. */
+.ov-zone {
+  position: absolute;
+  border: 1.5px dashed rgb(236 246 250 / 0.38);
+  border-radius: 10px;
+  pointer-events: none;
+  filter: url(#chalk);
+}
+.ov-zone-name {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 10px;
+  font-size: 16px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.ov-zone.is-below .ov-zone-name {
+  top: calc(100% + 6px);
+  bottom: auto;
+}
+
+/* A screen lying on the table: the whole cell is the button, its name written under it, on
+   the mat (the strip under each row). The name is part of the button. */
+.ov-slot {
+  position: absolute;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 4px;
+  outline: none;
+  transition: box-shadow 0.15s;
+}
+.ov-slot:not(.is-here):hover,
+.ov-slot:not(.is-here):focus-visible {
+  box-shadow: inset 0 0 0 1.5px rgb(236 246 250 / 0.7);
+}
+.ov-name {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: -12px;
+  right: -12px;
+  text-align: center;
+  font-size: 17px;
+  line-height: 1;
+  white-space: nowrap;
+  color: rgb(244 251 252 / 0.95);
+  /* Chalk pressed a little harder: the hand's one weight, thickened. */
+  -webkit-text-stroke: 0.4px currentColor;
+  transition:
+    opacity 0.25s,
+    color 0.15s;
+}
+.ov-slot:not(.is-here):hover .ov-name,
+.ov-slot:not(.is-here):focus-visible .ov-name {
+  color: rgb(255 255 255);
+  text-decoration: underline 1.5px;
+  text-underline-offset: 4px;
+}
+.ov-slot.is-here .ov-name {
+  color: rgb(255 255 255);
+}
+
+/* Names and frames are written in once the camera is up, and go first when it moves again. */
+.ov-zone,
+.ov-name {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.ov-layer[data-up] .ov-zone,
+.ov-layer[data-up] .ov-name {
+  opacity: 1;
+}

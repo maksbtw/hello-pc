@@ -5,7 +5,6 @@ import HeroRetro from './HeroRetro';
 import HeroPaperRender from './HeroPaperRender';
 import PaperLink from './PaperLink';
 import PcDrawing from './PcDrawing';
-import ChalkFilter from './ChalkFilter';
 
 /** Which hero the landing shows: the drawing sheet, the retro computer, or the motherboard. */
 const HERO = 'paper' as 'paper' | 'retro' | 'board';
@@ -43,7 +42,6 @@ export function Start() {
 function PaperStart() {
   return (
     <div className="relative h-full">
-      <ChalkFilter />
       <HeroPaperRender>
         <div className="paper-intro left-[6%] top-[2%]">
           <PaperTitle />
