@@ -275,6 +275,19 @@ function CellMess({ x, y }: { x: number; y: number }) {
 }
 
 /** Decal layer: fills every cell in the bounding box of the points (plus a margin). */
+/** The mat covers every cell around the points (one cell of margin), like the decals. */
+export const MAT_AREA = (() => {
+  const xs = POINTS.map((p) => p.pos[0]);
+  const ys = POINTS.map((p) => p.pos[1]);
+  const minX = Math.min(...xs) - 1;
+  const maxY = Math.max(...ys) + 1;
+  return {
+    ...cellStyle([minX, maxY]),
+    width: `${(Math.max(...xs) + 1 - minX + 1) * 100}%`,
+    height: `${(maxY - (Math.min(...ys) - 1) + 1) * 100}%`,
+  };
+})();
+
 export default function MatDecals(): ReactNode {
   const cells = useMemo(() => {
     const xs = POINTS.map((p) => p.pos[0]);

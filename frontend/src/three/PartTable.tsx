@@ -340,6 +340,9 @@ export default function PartTable(props: PartTableProps) {
   const cursor = dragging ? 'cursor-grabbing' : props.hovered !== null ? 'cursor-grab' : '';
   return (
     <Canvas
+      // Measure the layout box, not the on-screen one: the table's overview scales cells down,
+      // and a canvas measured then would stay that small.
+      resize={{ offsetSize: true }}
       shadows
       frameloop="demand"
       dpr={[1, 1.5]}

@@ -1,0 +1,320 @@
+/* The table's map (MapHud.tsx) in white chalk-pencil, the hero sheet's hand (heroPaper.css):
+   the minimap and its arrows drawn straight on the mat, the map's own screen on a cyanotype
+   sheet. Raw colors are the sheet's and the mat's own, as in heroPaper.css. */
+
+.map-chalk,
+.map-keys,
+.map-screen {
+  --ink: rgb(236 246 250 / 0.78);
+  --ink-hi: rgb(244 251 252 / 0.97);
+  --ink-faint: rgb(236 246 250 / 0.42);
+  color: var(--ink);
+  font-family: 'Architects Daughter', cursive;
+  letter-spacing: 0.02em;
+}
+/* What the filled-in tile's name is written in: the ground it lies on. */
+.map-chalk {
+  --paper: #285a46; /* the mat (workspace.css) */
+}
+.map-screen {
+  --paper: #1d5c6c;
+}
+
+/* --- the minimap: drawn straight on the mat, in a sketched frame with a dog-eared corner --- */
+
+.map-chalk {
+  position: relative;
+  padding: 10px 12px 8px;
+}
+
+/* A shape sketched in chalk, stretched over its element (the minimap's frame, an arrow). */
+.map-sketch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: url(#chalk);
+  pointer-events: none;
+}
+.map-sketch path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  transition: stroke 0.15s;
+}
+.map-chalk:has(.map-open:hover) > .map-sketch path,
+.map-chalk:has(.map-open:focus-visible) > .map-sketch path {
+  stroke: var(--ink-hi);
+}
+
+/* The whole plan is one button that brings out the big map; the chalk marks show under it. */
+.map-open {
+  cursor: pointer;
+  border-radius: 2px;
+  outline: none;
+  transition: background-color 0.15s;
+}
+.map-open:hover,
+.map-open:focus-visible {
+  background: rgb(236 246 250 / 0.08);
+}
+.map-open:focus-visible {
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.map-notes {
+  filter: url(#chalk);
+  padding-left: 6px;
+}
+.map-where {
+  font-size: 19px;
+  line-height: 1.15;
+  color: var(--ink-hi);
+}
+.map-zone-line {
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+
+/* --- the ways to go: arrows drawn on the mat under the minimap --- */
+
+.map-keys {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+.map-keys > :nth-child(1) {
+  rotate: -1.5deg;
+}
+.map-keys > :nth-child(2) {
+  rotate: 1deg;
+  margin-right: 4px;
+}
+.map-keys > :nth-child(3) {
+  rotate: -0.8deg;
+}
+
+.map-arrow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 132px;
+  padding: 9px 16px;
+  outline: none;
+  transition: scale 0.1s ease-out;
+}
+/* The pointed end takes room on its side, so the words sit in the box part. */
+.map-arrow.is-up {
+  padding-top: 24px;
+}
+.map-arrow.is-down {
+  padding-bottom: 24px;
+}
+.map-arrow.is-left {
+  padding-left: 30px;
+}
+
+/* Hover: the arrow gets hatched in with the side of the chalk. */
+.map-arrow-hatch {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--shape);
+  background: repeating-linear-gradient(-58deg, var(--ink) 0 1.4px, transparent 1.4px 6px);
+  filter: url(#chalk);
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.map-arrow:hover .map-arrow-hatch,
+.map-arrow:focus-visible .map-arrow-hatch {
+  opacity: 0.4;
+}
+.map-arrow:hover .map-sketch path,
+.map-arrow:focus-visible .map-sketch path {
+  stroke: var(--ink-hi);
+}
+/* Press: the chalk bears down. */
+.map-arrow:active {
+  scale: 0.96;
+}
+.map-arrow:active .map-arrow-hatch {
+  opacity: 0.65;
+}
+
+.map-arrow-label {
+  position: relative;
+  font-size: 16px;
+  line-height: 1.15;
+  white-space: nowrap;
+  color: var(--ink-hi);
+  filter: url(#chalk);
+}
+
+/* --- the plan (both maps) --- */
+
+.map-ink {
+  filter: url(#chalk);
+}
+
+/* A zone's dashed frame, set a little inside its cells so neighbours don't share a line. */
+.map-zone {
+  position: absolute;
+  inset: 1px;
+  border: 1px dashed var(--ink-faint);
+  border-radius: 2px;
+}
+.map-zone.is-here {
+  border-color: var(--ink);
+}
+
+.map-cell {
+  padding: 3px;
+}
+
+.map-tile {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  border: 1.2px solid var(--ink);
+  border-radius: 1px;
+  color: var(--ink);
+  outline: none;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+a.map-tile:hover,
+a.map-tile:focus-visible {
+  background: rgb(236 246 250 / 0.16);
+  color: var(--ink-hi);
+}
+.map-tile.is-here {
+  background: var(--ink-hi);
+  border-color: var(--ink-hi);
+  color: var(--paper);
+}
+
+/* The pencil loop round where you are: drawn in when the copy appears. */
+.map-loop {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+  scale: 1.55 1.75;
+}
+.map-loop path {
+  fill: none;
+  stroke: var(--ink-hi);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: map-loop-draw 0.55s cubic-bezier(0.55, 0.05, 0.3, 1) both;
+}
+@keyframes map-loop-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* The big map's plan: roomier, with names. */
+.map-ink.is-big .map-zone {
+  inset: 4px;
+}
+.map-ink.is-big .map-cell {
+  padding: 16px 3px;
+}
+.map-ink.is-big .map-loop {
+  scale: 1.12 1.15;
+}
+
+.map-zone-name {
+  padding: 0 7px;
+  font-size: 15px;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.map-tile-name {
+  overflow: hidden;
+  padding: 0 2px;
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The main journey's stop number, written by the tile's top-right corner. */
+.map-stop {
+  position: absolute;
+  top: -9px;
+  right: -7px;
+  display: grid;
+  width: 17px;
+  height: 17px;
+  place-items: center;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 11px;
+  line-height: 1;
+}
+
+/* --- the map's own screen (mapScreen.tsx): a big sheet lying on the mat --- */
+
+.map-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.map-screen-sheet {
+  position: relative;
+  width: min(82vw, 1240px);
+  height: min(76vh, 760px);
+  background: var(--paper) url('/hero/paper-front.webp') center / 100% 100%;
+  border-radius: 2px;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.35),
+    0 18px 40px -10px rgb(0 0 0 / 0.55);
+  transform: rotate(-0.4deg);
+}
+/* Tape over two corners, like the hero's sheet. */
+.map-screen-sheet::before,
+.map-screen-sheet::after {
+  content: '';
+  position: absolute;
+  width: 70px;
+  height: 20px;
+  background: rgb(217 199 154 / 0.85);
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.18);
+}
+.map-screen-sheet::before {
+  top: -6px;
+  left: -20px;
+  transform: rotate(-38deg);
+}
+.map-screen-sheet::after {
+  right: -20px;
+  bottom: -6px;
+  transform: rotate(-38deg);
+}
+.map-screen-plan {
+  position: absolute;
+  inset: 40px 80px 40px 40px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-loop path {
+    animation: none;
+  }
+}
