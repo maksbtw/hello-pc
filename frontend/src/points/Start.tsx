@@ -46,16 +46,29 @@ function PaperStart() {
       <ChalkFilter />
       <HeroPaperRender>
         <div className="paper-intro left-[6%] top-[2%]">
-          <h1 className="paper-title">See how a computer really works</h1>
-          <p className="paper-desc">
-            Take a computer apart in 3D and follow your text on its way: from the key all the way to
-            the pixels on the screen.
-          </p>
+          <PaperTitle />
+          <p className="paper-desc">Take a computer apart in 3D and see what each part does.</p>
+          <PaperLink to="/about" label="See what's inside" />
         </div>
         <PcDrawing className="-right-[3%] -top-[12%] h-[122%]" />
-        <PaperLink to="/about" label="Next" className="bottom-[8%] left-[6%]" />
       </HeroPaperRender>
     </div>
+  );
+}
+
+/** The sheet's title, underlined in red pencil from the start: the PC's build is the one thing that moves. */
+function PaperTitle() {
+  return (
+    <h1 className="paper-title">
+      See how a computer{' '}
+      <span className="pt-mark">
+        really works
+        <svg className="pt-underline" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden>
+          <path d="M1,4.6 C22,2.6 46,3.2 70,4 S93,5.4 99,3.6" />
+          <path d="M9,10 C32,8.2 58,8 87,8.8" />
+        </svg>
+      </span>
+    </h1>
   );
 }
 

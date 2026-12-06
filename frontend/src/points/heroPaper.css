@@ -25,81 +25,92 @@
   container-type: size;
 }
 
-/* --- PaperLink: a word written on the sheet by hand --- */
+/* --- PaperLink: a button written on the sheet by hand --- */
 .paper-link {
-  position: absolute;
-  display: inline-block;
-  padding: 0.15em 0.3em 0.25em;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.42em 0.8em 0.5em 0.9em;
   pointer-events: auto; /* the sheet itself ignores the pointer */
   outline: none;
   -webkit-tap-highlight-color: transparent;
   --ink: rgb(236 246 250 / 0.8);
   --ink-hi: rgb(244 251 252 / 0.97);
-  --hand: 'Architects Daughter', cursive;
-  --hand-size: 38px;
-  color: var(--ink);
+  --red: rgb(255 132 108 / 0.92);
+  color: var(--ink-hi);
+  font-family: 'Architects Daughter', cursive;
   filter: url(#chalk);
-  transition: color 0.2s;
 }
 .pl-word {
-  display: block;
-  font-family: var(--hand);
-  font-size: var(--hand-size);
   line-height: 1;
   letter-spacing: 0.02em;
 }
-.paper-link:hover,
-.paper-link:focus-visible {
-  color: var(--ink-hi);
-}
-
-/* the pencil loop: drawn round on hover/focus, runs back the way it came on leave */
-.pl-loop {
+/* the box: always there, so it reads as a button; shaded in on hover */
+.pl-box {
   position: absolute;
-  top: -0.8em;
-  left: -1.05em;
-  width: calc(100% + 2.1em);
-  height: calc(100% + 1.45em);
+  inset: 0;
+  width: 100%;
+  height: 100%;
   overflow: visible;
 }
-.pl-loop path {
+.pl-box path {
   fill: none;
-  stroke: var(--ink-hi);
-  stroke-width: 2.4;
+  stroke: var(--ink);
+  stroke-width: 0.06em;
   stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  opacity: 0; /* hides the round cap's dot once fully undrawn */
   transition:
-    stroke-dashoffset 0.45s cubic-bezier(0.55, 0.05, 0.3, 1),
-    opacity 0s linear 0.45s,
+    stroke 0.2s,
     stroke-width 0.1s;
 }
-.paper-link:hover .pl-loop path,
-.paper-link:focus-visible .pl-loop path,
-.paper-link:active .pl-loop path,
-.paper-link[data-pressed] .pl-loop path {
-  opacity: 1;
-  stroke-dashoffset: 0;
-  transition:
-    stroke-dashoffset 0.55s cubic-bezier(0.55, 0.05, 0.3, 1),
-    opacity 0s,
-    stroke-width 0.1s;
+.pl-box .pl-second {
+  stroke-width: 0.04em;
+  opacity: 0.5;
+}
+.pl-box .pl-shade {
+  fill: var(--ink-hi);
+  stroke: none;
+  opacity: 0;
+  transition: opacity 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.pl-arrow {
+  width: 0.62em;
+  height: 0.93em;
+  overflow: visible;
+  transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.pl-arrow path {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 0.085em;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.paper-link:hover .pl-box path,
+.paper-link:focus-visible .pl-box path {
+  stroke: var(--ink-hi);
+}
+.paper-link:hover .pl-shade,
+.paper-link:focus-visible .pl-shade {
+  opacity: 0.14;
+}
+.paper-link:hover .pl-arrow,
+.paper-link:focus-visible .pl-arrow {
+  transform: translateY(0.14em);
 }
 /* press: the pencil bears down */
-.paper-link:active .pl-loop path,
-.paper-link[data-pressed] .pl-loop path {
-  stroke-width: 3.6;
+.paper-link:active .pl-box path,
+.paper-link[data-pressed] .pl-box path {
+  stroke-width: 0.09em;
+}
+.paper-link:active .pl-shade,
+.paper-link[data-pressed] .pl-shade {
+  opacity: 0.22;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pl-loop path,
-  .paper-link:hover .pl-loop path,
-  .paper-link:focus-visible .pl-loop path {
-    transition: opacity 0.15s;
-  }
-  .paper-link:not(:hover):not(:focus-visible) .pl-loop path {
-    stroke-dashoffset: 1;
+  .pl-arrow {
+    transition: none;
   }
 }
 
@@ -121,12 +132,39 @@
   line-height: 1.05;
   color: rgb(244 251 252 / 0.97);
 }
+/* underlined in red pencil, the way a drawing is marked up ("redlined") */
+.pt-mark {
+  position: relative;
+  display: inline-block;
+}
+.pt-underline {
+  position: absolute;
+  top: 92%;
+  left: -3%;
+  width: 104%;
+  height: 0.34em;
+  overflow: visible;
+}
+.pt-underline path {
+  fill: none;
+  stroke: rgb(255 132 108 / 0.92);
+  stroke-width: 0.065em;
+  stroke-linecap: round;
+}
+.pt-underline path + path {
+  stroke-width: 0.05em;
+}
+.paper-intro .paper-link {
+  margin-top: 3cqw;
+  font-size: 2.3cqw;
+}
 .paper-desc {
-  width: 31cqw;
+  width: 32cqw;
   margin-top: 1.9cqw;
+  text-wrap: balance;
   font-size: 1.7cqw;
   line-height: 1.35;
-  color: rgb(236 246 250 / 0.7);
+  color: rgb(236 246 250 / 0.85);
 }
 
 /* --- PcDrawing: the PC, built in the same pencil --- */
