@@ -458,8 +458,31 @@ function play(svg: SVGSVGElement, d: Drawing, opt: { instant: boolean; still: bo
     fade: (t) => clamp01(t / SETTLE) * clamp01((1 - t) / 0.12),
   }));
 
+  // built: a group's strokes become one path per weight and opacity, because thousands of
+  // separate ones (each its own opacity) made every frame of a slide repaint them all and stutter
+  const merge = (g: Element) => {
+    const sets = new Map<string, string[]>();
+    for (const p of [...g.children]) {
+      if (!(p instanceof SVGPathElement) || p.hasAttribute('data-merged') || p.getAttribute('display') === 'none') continue;
+      const k = `${p.getAttribute('stroke-width')}|${p.getAttribute('opacity')}`;
+      sets.set(k, [...(sets.get(k) ?? []), p.getAttribute('d')!]);
+      p.setAttribute('display', 'none'); // hidden, not removed: React owns it
+    }
+    for (const [k, ds] of sets) {
+      const [w, o] = k.split('|');
+      const m = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      m.setAttribute('d', ds.join(' '));
+      m.setAttribute('stroke-width', w);
+      m.setAttribute('opacity', o);
+      m.setAttribute('data-merged', '');
+      g.append(m);
+    }
+  };
+
   /** hover: the rest goes faint, the part slides partway out, a note is written beside it */
   const hover = () => {
+    [layer('construction'), layer('dims'), ...moves.map((m) => m.firstElementChild!)].forEach(merge);
+    installs.forEach((m) => m.ghost?.remove()); // the build's dashed edges: done with
     svg.setAttribute('data-hover', '');
     const PK = d.keys.out;
     const H = d.hovers.length;

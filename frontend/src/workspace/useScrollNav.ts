@@ -17,6 +17,8 @@ import type { PointNav } from './points';
  * - Long content scrolls natively first. Only a new scroll at its edge flies on, so one
  *   fling never both scrolls a list and jumps a screen.
  * - Ctrl+wheel (a trackpad pinch) is left alone: a point may use it (the 3D zoom).
+ * - While the page itself is pinch-zoomed (the browser's magnifier), scrolling and the keys
+ *   pan the magnified view: they never fly.
  */
 
 const THRESHOLD = 40; // px of wheel delta before we commit to a flight
@@ -43,6 +45,9 @@ function canScrollNatively(from: EventTarget | null, root: HTMLElement, dy: numb
   }
   return false;
 }
+
+// the browser's pinch zoom is on: the visual viewport is magnified over the page
+const pinched = () => (window.visualViewport?.scale ?? 1) > 1.01;
 
 const isTyping = (t: EventTarget | null) =>
   t instanceof Element && !!t.closest('input, textarea, select, [contenteditable]');
@@ -85,7 +90,7 @@ export function useScrollNav(rootRef: RefObject<HTMLElement>, nav: PointNav | nu
     let spent = false; // this scroll flew or scrolled content natively
 
     const onWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || e.defaultPrevented) return;
+      if (e.ctrlKey || e.defaultPrevented || pinched()) return;
       const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
       if (Math.abs(dy) <= Math.abs(e.deltaX)) return; // sideways gesture: not ours
 
@@ -132,7 +137,7 @@ export function useScrollNav(rootRef: RefObject<HTMLElement>, nav: PointNav | nu
     };
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || isTyping(e.target)) return;
+      if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || isTyping(e.target) || pinched()) return;
       const dir = e.key === 'ArrowDown' || e.key === 'PageDown' ? 1 : e.key === 'ArrowUp' || e.key === 'PageUp' ? -1 : 0;
       if (!dir) return;
       if (canScrollNatively(document.activeElement, root, dir)) return;
