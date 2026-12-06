@@ -11,27 +11,30 @@ interface StudioLightingProps {
   keyPosition?: [number, number, number];
   /** The key casts shadows (the Canvas needs `shadows`; meshes opt in with castShadow). */
   shadows?: boolean;
+  /** Half the side of the square the shadow camera covers around the origin. */
+  shadowExtent?: number;
 }
 
 export default function StudioLighting({
   keyPosition = [0.4, 6, 1.6],
   shadows = false,
+  shadowExtent = 0.5,
 }: StudioLightingProps) {
   return (
     <>
       <ambientLight intensity={0.3} />
       {/* Key: warm, from above, angled slightly toward the camera. With shadows its shadow
-          camera covers a ~1 m square around the origin (the /app table). */}
+          camera covers a square of 2 × shadowExtent around the origin. */}
       <directionalLight
         position={keyPosition}
         intensity={1.8}
         color={THEME.lampSoft}
         castShadow={shadows}
         shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-0.5}
-        shadow-camera-right={0.5}
-        shadow-camera-top={0.5}
-        shadow-camera-bottom={-0.5}
+        shadow-camera-left={-shadowExtent}
+        shadow-camera-right={shadowExtent}
+        shadow-camera-top={shadowExtent}
+        shadow-camera-bottom={-shadowExtent}
         shadow-camera-near={1}
         shadow-camera-far={8}
         shadow-bias={-0.0004}

@@ -11,6 +11,10 @@ export const PART_POINT: Partial<Record<PartName, string>> = {
   GPU: '/gpu',
   CPU: '/cpu-decode',
   Monitor: '/monitor',
+  Motherboard: '/motherboard',
+  Cooler: '/cooler',
+  PSU: '/psu',
+  Case: '/case',
 };
 
 /** Home of the main navigation: the 3D computer. The center nav button always leads here. */

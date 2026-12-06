@@ -140,9 +140,9 @@ export function getVariants(data: CatalogData, part: PartName): Variant[] {
 }
 
 /**
-  * Part variants with their OWN 3D model (deduped by file). id/label come from
-  * parts.ts.types (curated content), matched by id: that reconciles naming
-  * differences between catalog.json and parts.ts (e.g. drive sata ↔ sata-ssd).
+ * Part variants with their OWN 3D model (deduped by file). id/label come from
+ * parts.ts.types (curated content), matched by id: that reconciles naming
+ * differences between catalog.json and parts.ts (e.g. drive sata ↔ sata-ssd).
  */
 export function getVariantModels(data: CatalogData, part: PartName): VariantModel[] {
   const cat = data.parts[part];
@@ -155,9 +155,13 @@ export function getVariantModels(data: CatalogData, part: PartName): VariantMode
     const info = data.inspectByFile.get(v.model);
     if (!info) continue;
     seen.add(v.model);
-    const type = types.find(
-      (t) => t.id === v.id || t.id.startsWith(`${v.id}-`) || v.id.startsWith(`${t.id}-`),
-    );
+    // A part with one model calls it 'default': that's its first (most common) type.
+    const type =
+      v.id === 'default'
+        ? types[0]
+        : types.find(
+            (t) => t.id === v.id || t.id.startsWith(`${v.id}-`) || v.id.startsWith(`${t.id}-`),
+          );
     out.push({
       id: type?.id ?? v.id,
       label: type?.name ?? v.label,

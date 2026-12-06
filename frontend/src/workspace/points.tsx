@@ -195,6 +195,24 @@ export const POINTS: Point[] = [
     ),
     short: 'UTF-8',
   },
+  {
+    ...partPoint('/motherboard', [-5, ROW_1], 'Motherboard', 'components', { up: APP_PATH, home: true }, () => (
+      <ComponentPoint part="Motherboard" zone="components" />
+    )),
+    short: 'Board',
+  },
+  partPoint('/cooler', [-6, ROW_1], 'Cooler', 'components', { up: APP_PATH, home: true }, () => (
+    <ComponentPoint part="Cooler" zone="components" />
+  )),
+  {
+    ...partPoint('/psu', [-7, ROW_1], 'Power supply', 'components', { up: APP_PATH, home: true }, () => (
+      <ComponentPoint part="PSU" zone="components" />
+    )),
+    short: 'PSU',
+  },
+  partPoint('/case', [-8, ROW_1], 'Case', 'components', { up: APP_PATH, home: true }, () => (
+    <ComponentPoint part="Case" zone="components" />
+  )),
 
   // peripherals: right of the journey.
   partPoint('/monitor', [1, ROW_1], 'Monitor', 'peripherals', { up: APP_PATH, home: true }, () => (

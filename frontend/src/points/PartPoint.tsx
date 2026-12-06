@@ -1,18 +1,18 @@
-import { lazy, Suspense, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
 import { parts, type PartName, type PartType } from '../data/parts';
 import { useAppStore } from '../store/useAppStore';
 import FlyLink from '../workspace/FlyLink';
 import { SkBox, SkLine } from '../workspace/Skeleton';
 
-// The 3D view pulls in three.js: a separate chunk, loaded when a part point mounts.
-const PartModelView = lazy(() => import('../three/PartModelView'));
+// The 3D table pulls in three.js: a separate chunk, loaded when a part point mounts.
+const PartTable = lazy(() => import('../three/PartTable'));
 
 /**
  * PROTOTYPE component/peripheral points. They show how a part point works, not final
  * content:
  * - top: what the part is (description + facts, from data/parts.ts),
- * - below: its types, each with its 3D model (drag to rotate); a type with its own deeper
- *   point (row 2) gets a "Go deeper" link.
+ * - below: its types lying on the table (3D), each named underneath; pointing at one lifts
+ *   it, dragging turns it. A type with its own deeper point (row 2) gets a "Go deeper" link.
  * Moving is vertical only (scroll / the HUD, see useScrollNav): row 1 ↔ row 2, up = back
  * to the computer. Nothing here links sideways to another column.
  */
@@ -56,38 +56,95 @@ function Facts({ facts }: { facts: string[] }) {
   );
 }
 
-/** The type's 3D model in a fixed-height box (empty while it loads). */
-function ModelBox({ part, typeId, className }: { part: PartName; typeId: string; className: string }) {
-  return (
-    <div className={`glass-inner overflow-hidden rounded-lg ${className}`}>
-      <Suspense fallback={null}>
-        <PartModelView part={part} typeId={typeId} />
-      </Suspense>
-    </div>
-  );
-}
+// Width of one slot on the table (one type), and its depth as a share of the width.
+const SLOT_WIDTH = 330;
+const SLOT_WIDTH_ALONE = 440;
+const SLOT_DEPTH = 0.9;
+// The canvas reaches this far (in slots) past the slots on every side, so a lifted part
+// isn't cut off; the text around stays on top of it.
+const TABLE_MARGIN = 0.3;
 
-function TypeCard({ part, type, deeper }: { part: PartName; type: PartType; deeper?: string }) {
-  const params = Object.entries(type.parameters).slice(0, 3);
+/**
+ * The types lying side by side on the table, each one's name and key facts under it.
+ * Pointing at a part or at its text lifts the part.
+ */
+function TypeTable({
+  part,
+  types,
+  deeper = {},
+  labels = true,
+}: {
+  part: PartName;
+  types: PartType[];
+  deeper?: Record<string, string>;
+  labels?: boolean;
+}) {
+  const [hovered, setHovered] = useState<number | null>(null);
+  const [missing, setMissing] = useState<string[]>([]);
+  const typeIds = useMemo(() => types.map((t) => t.id), [types]);
+  const n = types.length;
+  const slot = n === 1 ? SLOT_WIDTH_ALONE : SLOT_WIDTH;
   return (
-    <article className="glass flex flex-col gap-3 rounded-xl p-5">
-      <ModelBox part={part} typeId={type.id} className="h-40" />
-      <h3 className="font-heading text-lg text-text-bright">{type.name}</h3>
-      <p className="font-ui text-sm text-text-muted">{type.tagline}</p>
-      <dl className="mt-1 space-y-1">
-        {params.map(([k, v]) => (
-          <div key={k} className="flex gap-3 font-ui text-xs">
-            <dt className="w-28 flex-none text-text-dim">{k}</dt>
-            <dd className="text-text-muted">{v}</dd>
+    <div
+      className="grid w-full"
+      style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`, maxWidth: n * slot }}
+    >
+      <div
+        className="relative"
+        style={{ gridColumn: '1 / -1', aspectRatio: `${n} / ${SLOT_DEPTH}` }}
+      >
+        <div
+          className="absolute"
+          style={{
+            left: `${(-TABLE_MARGIN / n) * 100}%`,
+            right: `${(-TABLE_MARGIN / n) * 100}%`,
+            top: `${(-TABLE_MARGIN / SLOT_DEPTH) * 100}%`,
+            bottom: `${(-TABLE_MARGIN / SLOT_DEPTH) * 100}%`,
+          }}
+        >
+          <Suspense fallback={null}>
+            <PartTable
+              margin={TABLE_MARGIN}
+              part={part}
+              typeIds={typeIds}
+              hovered={hovered}
+              onHover={setHovered}
+              onMissing={setMissing}
+            />
+          </Suspense>
+        </div>
+      </div>
+      {labels &&
+        types.map((t, i) => (
+          <div
+            key={t.id}
+            onPointerEnter={() => setHovered(i)}
+            onPointerLeave={() => setHovered(null)}
+            className="relative z-10 flex flex-col items-center gap-1.5 px-4 text-center"
+          >
+            <h3 className="font-heading text-lg text-text-bright">{t.name}</h3>
+            <p className="font-ui text-sm text-text-muted">{t.tagline}</p>
+            {missing.includes(t.id) && (
+              <p className="font-ui text-xs text-text-dim">No 3D model of this type yet</p>
+            )}
+            <dl className="mt-1 space-y-0.5">
+              {Object.entries(t.parameters)
+                .slice(0, 3)
+                .map(([k, v]) => (
+                  <div key={k} className="font-ui text-xs">
+                    <dt className="inline text-text-dim">{k}: </dt>
+                    <dd className="inline text-text-muted">{v}</dd>
+                  </div>
+                ))}
+            </dl>
+            {deeper[t.id] && (
+              <FlyLink to={deeper[t.id]} variant="glass" className="mt-2">
+                Go deeper
+              </FlyLink>
+            )}
           </div>
         ))}
-      </dl>
-      {deeper && (
-        <FlyLink to={deeper} variant="glass" className="mt-auto self-start">
-          Go deeper
-        </FlyLink>
-      )}
-    </article>
+    </div>
   );
 }
 
@@ -116,12 +173,8 @@ export function ComponentPoint({
         <Facts facts={p.facts.slice(0, 3)} />
       </section>
       <section>
-        <h2 className="mb-3 font-heading text-sm text-text-dim">Types</h2>
-        <div className={`grid gap-4 ${p.types.length > 2 ? 'grid-cols-3' : 'grid-cols-2'}`}>
-          {p.types.map((t) => (
-            <TypeCard key={t.id} part={part} type={t} deeper={deeper[t.id]} />
-          ))}
-        </div>
+        <h2 className="mb-1 font-heading text-sm text-text-dim">Types</h2>
+        <TypeTable part={part} types={p.types} deeper={deeper} />
       </section>
       {children}
     </PartFrame>
@@ -166,8 +219,8 @@ export function TypeDivePoint({
           <p className="font-ui text-md text-text">{type.description[level]}</p>
           <Facts facts={type.facts} />
         </div>
-        <div className="glass flex flex-col gap-4 self-start rounded-xl p-5">
-          <ModelBox part={part} typeId={typeId} className="h-64" />
+        <div className="flex flex-col gap-4 self-start">
+          <TypeTable part={part} types={[type]} labels={false} />
           <dl className="space-y-2">
             {Object.entries(type.parameters).map(([k, v]) => (
               <div key={k} className="flex gap-3 font-ui text-sm">
@@ -209,7 +262,10 @@ export function TextAsNumberPoint() {
         {chars.map((ch, i) => {
           const bytes = Array.from(encoder.encode(ch));
           return (
-            <div key={i} className="glass flex min-w-28 flex-col items-center gap-1.5 rounded-xl px-4 py-3">
+            <div
+              key={i}
+              className="glass flex min-w-28 flex-col items-center gap-1.5 rounded-xl px-4 py-3"
+            >
               <span className="font-mono text-2xl text-text-bright">{ch === ' ' ? '␣' : ch}</span>
               <span className="font-mono text-xs text-accent-ink">
                 U+{ch.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}

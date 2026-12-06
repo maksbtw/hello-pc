@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Html, useGLTF } from '@react-three/drei';
+import { Bvh, Html, useGLTF } from '@react-three/drei';
 import gsap from 'gsap';
 import { ASSEMBLY_PARTS, centerOf, modelUrl, useCatalog } from './catalog';
 import { useListHover } from '../explore/listHover';
@@ -426,7 +426,10 @@ export default function ExploreScene() {
 
       <Suspense fallback={<LoadingScreen />}>
         <CameraRig />
-        <AssembledPC />
+        {/* Pointer picking walks a bounds tree instead of every triangle on each move. */}
+        <Bvh firstHitOnly>
+          <AssembledPC />
+        </Bvh>
       </Suspense>
 
       <TurnControls />

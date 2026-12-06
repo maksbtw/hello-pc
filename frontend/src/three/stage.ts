@@ -1,5 +1,5 @@
-// Looking at one part model: the preferred view of each file (the component points' 3D
-// previews) and the corners of a model's bounds once turned (for framing).
+// Looking at one part model: the preferred side of each file (on the component points'
+// table it lies with that side up) and the corners of a model's bounds once turned.
 import * as THREE from 'three';
 import { sizeOf } from './catalog';
 
@@ -25,6 +25,12 @@ const VIEW: Record<string, Vec3> = {
   'gpu.glb': [0.85, -0.6, 0.3],
   // The screen faces -Z.
   'monitor-ips.glb': [0.55, 0.2, -1],
+  // The cooler's fan sits on the front (-Z) of the fin stack.
+  'cooler.glb': [0.7, 0.35, -1],
+  // The label is on the open side (+X).
+  'psu.glb': [1, 0.45, 0.5],
+  // The front (-Z) and the open side (+X).
+  'pc-case.glb': [0.8, 0.35, -1],
 };
 const DEFAULT_VIEW: Vec3 = [0.75, 0.45, 1];
 

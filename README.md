@@ -31,7 +31,7 @@ A fixed camera flies between them; nothing reloads. Points are grouped into logi
 |---|---|
 | **landing** (center column) | `/start`, `/about`, `/app` |
 | **main journey** (below landing) | `/main-journey` |
-| **components** (left) | row 1: `/ram`, `/ssd`, `/gpu`, `/cpu-decode` · row 2: `/hdd` (under SSD), `/cpu-text-as-number` (under CPU) |
+| **components** (left) | row 1: `/case`, `/psu`, `/cooler`, `/motherboard`, `/ram`, `/ssd`, `/gpu`, `/cpu-decode` · row 2: `/hdd` (under SSD), `/cpu-text-as-number` (under CPU) |
 | **peripherals** (right) | `/monitor` |
 
 ### The three landing points

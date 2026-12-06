@@ -4,12 +4,19 @@
   position: absolute;
   inset: 0;
   overflow: clip;
-  /* PROTOTYPE "working surface": a tiling self-healing cutting mat. The grid is now a
-     baked canvas tile (Droga A — see matTile.ts), set as background-image from JS, so the
-     lines are slightly imperfect instead of a flawless CSS grid. The base color is the
-     fallback before the tile is ready. Raw colors are placeholders — tokenize later. */
+  /* The base color under the mat (and before its tile is ready). Raw colors are
+     placeholders — tokenize later. */
   background-color: #285a46;
+}
+
+/* PROTOTYPE "working surface": a tiling self-healing cutting mat. The grid is a baked canvas
+   tile (Droga A — see matTile.ts), set from JS, so the lines are slightly imperfect instead
+   of a flawless CSS grid. It lives in the world layer, so a flight only moves it (no
+   per-frame repaint of a full-screen background). */
+.ws-mat {
+  position: absolute;
   background-repeat: repeat;
+  pointer-events: none;
 }
 
 /* The scattered mess sits in world space (pinned to cells), so it slides with the camera
