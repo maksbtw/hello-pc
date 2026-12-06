@@ -51,9 +51,15 @@ Movement is split in two:
 - **Horizontal / into a zone = content only.** From `/app` the 3D model (or its panel) leads into
   the first row of **components** and **peripherals**. Neither scroll nor the content moves sideways
   between columns: to change part you go back to `/app` (or jump with the map).
-- **HUD (top-right):** a small map of the table with "you are here" and what scrolling does from
-  here (↑ / ↓ targets). On hover it grows to half the screen with each point named in its place;
-  clicking a point flies there. Right under it, a separate **"to the computer"** button.
+- **Minimap (top-right):** a small plan of the table drawn in chalk straight on the mat, with "you are
+  here". Under it, drawn on the mat too, one arrow per way to go: ↑ / ↓ (what scrolling does from here)
+  and ← back to the computer, each with its target written inside. Every point but `/start` (the showcase
+  stays clean) has its own copy lying in the same corner, so in a flight it slides with the table.
+  The dog-eared corner drawn on its frame hints that it opens: clicking the plan goes to the **map's own screen**.
+- **The map's screen** has no fixed place on the table: it is laid down in the free cell nearest to
+  the screen you open it from, and the camera flies there. Its URL is that screen's plus `?map`
+  (e.g. `/ram?map`). It shows the whole table with each zone and point named; clicking a point flies
+  there, and "you are here", Escape or Back return to where you came from.
 - On `/app` the wheel belongs to the table too, so the 3D model zooms with a pinch or +/− buttons.
 
 ### Entering a part from the 3D model
@@ -64,7 +70,7 @@ travel to the part's point.
 
 ### Per-point UI config ("point settings")
 
-Shared UI repeats on every point: the scroll targets, the HUD and other common elements. Each point
+Shared UI repeats on every point: the scroll targets, the map and other common elements. Each point
 therefore carries a **declarative config** stating, for every shared element, whether it is active,
 where it leads, and what label it shows. The scroll targets (`nav`) are the first case of this; the same config
 holds the other repeating UI elements, so they stay consistent across points and are defined in one

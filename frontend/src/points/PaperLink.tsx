@@ -44,7 +44,7 @@ function penLoop() {
   }
   return d;
 }
-const LOOP = penLoop();
+export const LOOP = penLoop();
 
 export default function PaperLink({ to, label, className = '' }: { to: string; label: string; className?: string }) {
   const ref = useRef<HTMLAnchorElement>(null);

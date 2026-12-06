@@ -1,3 +1,4 @@
+import './loadingSignal';
 import { Suspense, useEffect, useMemo } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls, useGLTF, Html } from '@react-three/drei';
@@ -122,6 +123,9 @@ export default function Scene({ modelUrl, rotation = [0, 0, 0], view }: ScenePro
   return (
     // On demand: a static model needs a frame only when it's rotated or swapped.
     <Canvas
+      // Measure the layout box, not the on-screen one: the table's overview scales cells down,
+      // and a canvas measured then would stay that small.
+      resize={{ offsetSize: true }}
       camera={{ position: view?.camera ?? CAM, fov: 45, near: 0.01 }}
       frameloop="demand"
       dpr={[1, 1.5]}
