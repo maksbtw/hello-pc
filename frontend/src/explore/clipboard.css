@@ -1,0 +1,375 @@
+/* Window 3: the clipboard beside the PC (PartPanel.tsx). The sheets scale with the paper (cqw). */
+
+/* the clipboard's height, shared with the 3D canvas so the model stays centred beside it */
+.explore {
+  container-type: size;
+  /* clip to board bottom fills the window's height (the shadow margin may run off), up to
+     800px of image; --cb-top and --cb-span (clip top, and down to the board's bottom) come
+     from the bake */
+  --cb-size: min((100cqh - 16px) / var(--cb-span), 800px);
+  --cb-edge: 196px; /* the board's right edge, clear of the map pill's column */
+}
+
+.cb {
+  position: absolute;
+  top: calc(50% - (var(--cb-top) + var(--cb-span) / 2) * var(--cb-size));
+  right: calc(var(--cb-edge) - var(--cb-right) * var(--cb-aspect) * var(--cb-size));
+  height: var(--cb-size);
+  aspect-ratio: var(--cb-aspect);
+  rotate: -0.8deg; /* put down by hand, like the slate */
+  --ink: #1f2427;
+  --ink-soft: #4a5357;
+  --spot: #1e5d71; /* the blueprints' cyanotype, as a printer's ink */
+  --spot-deep: #154a5b;
+  --pencil: #c4412f; /* screen 2's red pencil */
+  --paper: #f4f5f1;
+}
+.cb-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  user-select: none;
+  pointer-events: none;
+}
+.cb-clip {
+  z-index: 2;
+}
+
+.cb-paper {
+  position: absolute;
+  left: calc(var(--px) * 100%);
+  top: calc(var(--py) * 100%);
+  width: calc(var(--pw) * 100%);
+  height: calc(var(--ph) * 100%);
+  container-type: size;
+  perspective: 2600px;
+  perspective-origin: 50% 0;
+}
+
+.cb-sheet {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+/* the sheet rendered in the lab, with a bleed round it for its shadow and the rolled corner */
+.cb-render {
+  position: absolute;
+  inset: calc(var(--bly) * -100%) calc(var(--blx) * -100%);
+  background: url('/hero/clipboard-paper.webp') center / 100% 100%;
+  pointer-events: none;
+}
+/* the print: multiplied into the paper, so it takes its light and white type is bare paper */
+.cb-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 9.2cqh 7.5cqw 8.8cqw; /* the bottom clear of the rolled corner */
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(30 93 113 / 0.4) transparent;
+  mix-blend-mode: multiply;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 3.85cqw;
+  line-height: 1.42;
+  text-align: left;
+}
+.cb-sheet ::selection {
+  background: rgb(30 93 113 / 0.2);
+}
+.cb-sheet :focus-visible {
+  outline: 2px solid var(--pencil);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* a part's sheet turning over the clip (PageCurl): the real sheet where it lies flat, cut
+   --cut from its bottom; strips hinged one to the next where it bends */
+.cb-sheet[data-curl] {
+  perspective: 2600px; /* the paper's, as the curl had it lying straight on the paper */
+  perspective-origin: 50% 0;
+}
+.cb-sheet[data-curl] > .cb-render {
+  clip-path: inset(0 0 calc(var(--cut, 100cqh) + var(--bly) * 100cqh) 0);
+}
+.cb-sheet[data-curl] > .cb-face {
+  clip-path: inset(0 0 var(--cut, 100cqh) 0);
+}
+.cb-curl {
+  position: absolute;
+  inset: 0;
+  perspective: 3600px;
+  perspective-origin: 50% 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.cb-strip {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+}
+.cb-strip-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background-repeat: no-repeat;
+}
+.cb-ghost {
+  inset: auto;
+  left: 0;
+  overflow: hidden;
+}
+.cb-strip-shade {
+  position: absolute;
+  inset: 0;
+}
+/* under the lifted part, on the sheet below */
+.cb-curl-shadow {
+  position: absolute;
+  inset: 100% 0 0;
+  background: linear-gradient(to bottom, rgb(28 16 6 / 0), rgb(28 16 6 / 0.22) 45%, rgb(28 16 6 / 0.3));
+  filter: blur(10px);
+  transform: translateZ(-1px); /* under the sheet where it still lies flat */
+  translate: 1.5% 1%;
+  opacity: 0;
+}
+
+/* ---------- print: the form in the spot blue, the content in black ---------- */
+
+.cb-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 7.6cqw;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.cb-title:focus {
+  outline: none;
+}
+.cb-note {
+  margin: 2.2cqw 0 0;
+  font-size: max(12px, 3.5cqw);
+  line-height: 1.42;
+  color: var(--spot);
+}
+.cb-tagline {
+  margin: 1.4cqw 0 0;
+  font-size: 3.8cqw;
+  line-height: 1.38;
+  color: var(--ink-soft);
+}
+.cb-label {
+  font-size: max(11px, 2.85cqw);
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--spot);
+}
+
+/* the parts list: a printed table, a box per row for the pencil */
+.cb-list {
+  margin: 5.5cqw 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1.5px solid var(--spot);
+}
+.cb-list li {
+  border-bottom: 1px solid rgb(30 93 113 / 0.38);
+}
+.cb-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 3.2cqw;
+  width: 100%;
+  padding: 2.1cqw 1.2cqw;
+  font-size: 4.4cqw;
+  font-weight: 500;
+  color: var(--ink);
+  text-align: left;
+  transition: background-color 160ms;
+}
+.cb-row:hover {
+  background: rgb(30 93 113 / 0.07);
+}
+.cb-box {
+  position: relative;
+  width: 3.9cqw;
+  height: 3.9cqw;
+  border: 1.5px solid var(--spot);
+}
+.cb-row-arrow {
+  width: 4.6cqw;
+  height: 4.6cqw;
+  color: var(--spot);
+  transition: translate 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cb-row:hover .cb-row-arrow,
+.cb-row:focus-visible .cb-row-arrow {
+  translate: 0.8cqw 0;
+}
+
+/* the visitor's marks */
+.cb-pencil {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+  filter: url(#cb-pencil);
+}
+.cb-pencil path {
+  fill: none;
+  stroke: var(--pencil);
+  stroke-width: 2.2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.cb-tick {
+  left: -8%;
+  top: -75%;
+  width: 165%;
+  height: 165%;
+}
+.cb-ring {
+  inset: -22% -12% -28% -14%;
+  width: 126%;
+  height: 150%;
+}
+.cb-drawn path {
+  stroke-dasharray: 1;
+  animation: cb-draw 320ms cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+@keyframes cb-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* a part's sheet */
+.cb-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 3cqw;
+}
+.cb-back {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.6cqw;
+  margin: 0.6cqw -1.4cqw 0 0;
+  padding: 0.8cqw 1.4cqw 0.8cqw 0.6cqw;
+  font-size: max(12px, 3.5cqw);
+  font-weight: 700;
+  color: var(--spot);
+  text-underline-offset: 0.25em;
+}
+.cb-back:hover {
+  text-decoration: underline;
+}
+.cb-back-icon {
+  width: 4.2cqw;
+  height: 4.2cqw;
+}
+.cb-field {
+  display: flex;
+  align-items: center;
+  gap: 4cqw;
+  margin-top: 4cqw;
+  padding: 1.6cqw 0;
+  border-block: 1px solid rgb(30 93 113 / 0.38);
+}
+.cb-level {
+  position: relative;
+  padding: 0.4cqw 1.4cqw;
+  font-size: 4cqw;
+  font-weight: 500;
+  color: var(--ink-soft);
+  transition: color 160ms;
+}
+.cb-level:hover,
+.cb-level[aria-pressed='true'] {
+  color: var(--ink);
+}
+.cb-text {
+  margin: 3.6cqw 0 0;
+}
+.cb-label-head {
+  margin: 4.4cqw 0 0;
+  padding-bottom: 1.4cqw;
+  border-bottom: 1.5px solid var(--spot);
+}
+.cb-facts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cb-facts li {
+  display: grid;
+  grid-template-columns: 3cqw 1fr;
+  padding: 1.2cqw 0;
+  font-size: 3.65cqw;
+  line-height: 1.4;
+  border-bottom: 1px solid rgb(30 93 113 / 0.3);
+}
+.cb-facts li::before {
+  content: '–';
+  color: var(--spot);
+}
+/* the rest of the sheet, ruled for notes like the form it is */
+.cb-lines {
+  flex: 1 1 0;
+  min-height: 0;
+  margin-top: 1.2cqw;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(7.4cqw - 1px),
+    rgb(30 93 113 / 0.26) calc(7.4cqw - 1px) 7.4cqw
+  );
+}
+
+/* the way on: a printed block of the spot blue */
+.cb-foot {
+  margin-top: auto;
+  padding-top: 4.4cqw;
+}
+.cb-foot .cb-note {
+  margin: 0 0 2cqw;
+}
+.cb-go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3cqw;
+  padding: 3.3cqw 4.2cqw;
+  border-radius: 0.6cqw;
+  background: var(--spot);
+  color: var(--paper);
+  font-size: 4.1cqw;
+  font-weight: 600;
+  line-height: 1.25;
+  transition: background-color 160ms;
+}
+.cb-go:hover {
+  background: var(--spot-deep);
+}
+.cb-go-arrow {
+  flex: none;
+  width: 5cqw;
+  height: 5cqw;
+  transition: translate 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cb-go:hover .cb-go-arrow,
+.cb-go:focus-visible .cb-go-arrow {
+  translate: 0 0.6cqw;
+}

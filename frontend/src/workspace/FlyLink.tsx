@@ -30,7 +30,7 @@ const ARROWS: Record<string, LucideIcon> = {
 };
 
 /** Arrow icon for the direction from the current point to `to` (null if same point). */
-function useFlyArrow(to: string): LucideIcon | null {
+export function useFlyArrow(to: string): LucideIcon | null {
   const { pathname } = useLocation();
   const from = pointFor(pathname);
   const target = pointFor(to);

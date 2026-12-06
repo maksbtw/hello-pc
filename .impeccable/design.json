@@ -1,0 +1,545 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T11:45:00Z",
+  "title": "Design System: PC Workshop",
+  "extensions": {
+    "colorMeta": {
+      "cyanotype-spot": {
+        "role": "primary",
+        "displayName": "Cyanotype Spot Blue",
+        "canonical": "rgb(30 93 113)",
+        "tonalRamp": [
+          "#0b222a",
+          "#123744",
+          "#1a4c5d",
+          "#1e5d71",
+          "#3a7a8e",
+          "#6a9dad",
+          "#a6c6d0",
+          "#e3eff2"
+        ]
+      },
+      "cyanotype-spot-deep": {
+        "role": "primary",
+        "displayName": "Spot Blue Deep",
+        "canonical": "#154a5b",
+        "tonalRamp": [
+          "#0b222a",
+          "#123744",
+          "#154a5b",
+          "#1e5d71",
+          "#3a7a8e",
+          "#6a9dad",
+          "#a6c6d0",
+          "#e3eff2"
+        ]
+      },
+      "red-pencil": {
+        "role": "secondary",
+        "displayName": "Red Pencil",
+        "canonical": "#c4412f",
+        "tonalRamp": [
+          "#3d140e",
+          "#6b2218",
+          "#9a3123",
+          "#c4412f",
+          "#d66a5a",
+          "#e5978b",
+          "#f0c2ba",
+          "#f9e8e5"
+        ]
+      },
+      "chalk-coral": {
+        "role": "secondary",
+        "displayName": "Chalk Coral",
+        "canonical": "rgb(255 132 108 / 0.92)",
+        "tonalRamp": [
+          "#4a1a10",
+          "#7a2c1c",
+          "#b8482e",
+          "#e8654a",
+          "#ff846c",
+          "#ffa894",
+          "#ffcbbf",
+          "#ffece7"
+        ]
+      },
+      "slate-coral": {
+        "role": "secondary",
+        "displayName": "Slate Coral",
+        "canonical": "rgb(244 150 126 / 0.95)",
+        "tonalRamp": [
+          "#46201a",
+          "#73372b",
+          "#a85340",
+          "#d6735b",
+          "#f4967e",
+          "#f7b4a2",
+          "#fad2c7",
+          "#fdeee9"
+        ]
+      },
+      "cutting-mat": {
+        "role": "neutral",
+        "displayName": "Cutting Mat Green",
+        "canonical": "#285a46",
+        "tonalRamp": [
+          "#0d1e17",
+          "#173527",
+          "#205039",
+          "#285a46",
+          "#3f7a62",
+          "#679d86",
+          "#9cc2b1",
+          "#d4e6de"
+        ]
+      },
+      "bond-paper": {
+        "role": "neutral",
+        "displayName": "Bond Paper",
+        "canonical": "#f4f5f1",
+        "tonalRamp": [
+          "#1f2427",
+          "#3a4043",
+          "#4a5357",
+          "#7a8285",
+          "#a9aeac",
+          "#d2d5d0",
+          "#e8e9e4",
+          "#f4f5f1"
+        ]
+      },
+      "paper-under": {
+        "role": "neutral",
+        "displayName": "Paper Under",
+        "canonical": "#e8e9e4",
+        "tonalRamp": [
+          "#1f2427",
+          "#3a4043",
+          "#4a5357",
+          "#7a8285",
+          "#a9aeac",
+          "#d2d5d0",
+          "#e8e9e4",
+          "#f4f5f1"
+        ]
+      },
+      "print-ink": {
+        "role": "neutral",
+        "displayName": "Print Ink",
+        "canonical": "#1f2427",
+        "tonalRamp": [
+          "#0e1113",
+          "#1f2427",
+          "#30373a",
+          "#4a5357",
+          "#6c7578",
+          "#979ea0",
+          "#c5cacb",
+          "#eceeee"
+        ]
+      },
+      "print-ink-soft": {
+        "role": "neutral",
+        "displayName": "Print Ink Soft",
+        "canonical": "#4a5357",
+        "tonalRamp": [
+          "#0e1113",
+          "#1f2427",
+          "#30373a",
+          "#4a5357",
+          "#6c7578",
+          "#979ea0",
+          "#c5cacb",
+          "#eceeee"
+        ]
+      },
+      "chalk-white": {
+        "role": "neutral",
+        "displayName": "Chalk White",
+        "canonical": "rgb(236 246 250 / 0.85)",
+        "tonalRamp": [
+          "#2a3336",
+          "#4b5a5f",
+          "#6f8288",
+          "#93a7ad",
+          "#b6c8cd",
+          "#d3e2e6",
+          "#ecf6fa",
+          "#f4fbfc"
+        ]
+      },
+      "chalk-white-hi": {
+        "role": "neutral",
+        "displayName": "Chalk White Bright",
+        "canonical": "rgb(244 251 252 / 0.97)",
+        "tonalRamp": [
+          "#2a3336",
+          "#4b5a5f",
+          "#6f8288",
+          "#93a7ad",
+          "#b6c8cd",
+          "#d3e2e6",
+          "#ecf6fa",
+          "#f4fbfc"
+        ]
+      },
+      "slate-chalk": {
+        "role": "neutral",
+        "displayName": "Slate Chalk",
+        "canonical": "rgb(242 245 243 / 0.92)",
+        "tonalRamp": [
+          "#2b2e2c",
+          "#4c514e",
+          "#707672",
+          "#959b97",
+          "#b8bdb9",
+          "#d6dad7",
+          "#f2f5f3",
+          "#fafbfa"
+        ]
+      },
+      "chrome-bg": {
+        "role": "neutral",
+        "displayName": "Chrome Graphite",
+        "canonical": "#09090b",
+        "tonalRamp": [
+          "#09090b",
+          "#131316",
+          "#1a1a1f",
+          "#26262c",
+          "#3b3b44",
+          "#63636d",
+          "#a1a1aa",
+          "#ececef"
+        ]
+      },
+      "chrome-panel": {
+        "role": "neutral",
+        "displayName": "Chrome Panel",
+        "canonical": "#131316",
+        "tonalRamp": [
+          "#09090b",
+          "#131316",
+          "#1a1a1f",
+          "#26262c",
+          "#3b3b44",
+          "#63636d",
+          "#a1a1aa",
+          "#ececef"
+        ]
+      },
+      "chrome-text": {
+        "role": "neutral",
+        "displayName": "Chrome Text",
+        "canonical": "#ececef",
+        "tonalRamp": [
+          "#09090b",
+          "#131316",
+          "#26262c",
+          "#3b3b44",
+          "#63636d",
+          "#a1a1aa",
+          "#ececef",
+          "#fafafa"
+        ]
+      },
+      "chrome-text-bright": {
+        "role": "neutral",
+        "displayName": "Chrome Text Bright",
+        "canonical": "#fafafa",
+        "tonalRamp": [
+          "#09090b",
+          "#131316",
+          "#26262c",
+          "#3b3b44",
+          "#63636d",
+          "#a1a1aa",
+          "#ececef",
+          "#fafafa"
+        ]
+      },
+      "chrome-text-muted": {
+        "role": "neutral",
+        "displayName": "Chrome Text Muted",
+        "canonical": "#a1a1aa",
+        "tonalRamp": [
+          "#09090b",
+          "#131316",
+          "#26262c",
+          "#3b3b44",
+          "#63636d",
+          "#a1a1aa",
+          "#ececef",
+          "#fafafa"
+        ]
+      },
+      "pcb-green-ink": {
+        "role": "tertiary",
+        "displayName": "PCB Green Ink",
+        "canonical": "#7fa592",
+        "tonalRamp": [
+          "#0b1a13",
+          "#1e2e26",
+          "#26392f",
+          "#33493d",
+          "#557563",
+          "#7fa592",
+          "#b2cbbe",
+          "#f2f7f4"
+        ]
+      },
+      "lamp": {
+        "role": "tertiary",
+        "displayName": "Lamp",
+        "canonical": "#c9daf2",
+        "tonalRamp": [
+          "#1b2433",
+          "#334459",
+          "#526a8a",
+          "#7894ba",
+          "#a2bbdc",
+          "#c9daf2",
+          "#e6eef8",
+          "#f2f5fa"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Sheet Title",
+        "purpose": "Clipboard sheet titles."
+      },
+      "title": {
+        "displayName": "Row",
+        "purpose": "Parts list rows; printed button labels."
+      },
+      "body": {
+        "displayName": "Sheet Body",
+        "purpose": "Reading text on printed sheets."
+      },
+      "label": {
+        "displayName": "Printed Label",
+        "purpose": "Uppercase spot-blue field labels and section heads on a printed form."
+      },
+      "hand-title": {
+        "displayName": "Hand Title",
+        "purpose": "Chalk titles on the cyanotype and the slate."
+      },
+      "hand-body": {
+        "displayName": "Hand Body",
+        "purpose": "Chalk reading text on dark surfaces."
+      },
+      "chrome-label": {
+        "displayName": "Chrome Label",
+        "purpose": "Glass chrome: map pill and hints."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Bytes and code in journey windows."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sheet-rest",
+        "value": "0.15cqw 0.35cqw 0.7cqw rgb(28 16 6 / 0.26), 0 0 0 0.5px rgb(28 16 6 / 0.08)",
+        "purpose": "A sheet lying on the clipboard stack."
+      },
+      {
+        "name": "sheet-under",
+        "value": "0.2cqw 0.4cqw 0.8cqw rgb(28 16 6 / 0.3)",
+        "purpose": "Sheets further down the stack."
+      },
+      {
+        "name": "sheet-bending",
+        "value": "blur(10px) gradient to rgb(28 16 6 / 0.3)",
+        "purpose": "Under the lifted part of a turning sheet, on the sheet below."
+      },
+      {
+        "name": "mat-decal-contact",
+        "value": "drop-shadow(0 1px 1px rgba(0,0,0,0.28))",
+        "purpose": "Small objects lying on the mat (filter)."
+      },
+      {
+        "name": "chrome-glass",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 0.09), inset 0 0 0 1px rgb(255 255 255 / 0.05), 0 20px 52px -25px rgb(0 0 0 / 0.7)",
+        "purpose": "Glass chrome panels, with backdrop-filter blur(22px) saturate(1.2)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "page-curl-in",
+        "value": "720ms quad ease-out",
+        "purpose": "A part sheet bends and unrolls down from the clip onto the stack (PageCurl, 30 hinged strips)."
+      },
+      {
+        "name": "page-curl-out",
+        "value": "560ms quad ease-in-out",
+        "purpose": "A part sheet's bottom lifts first and the curl rolls up to the clip, where it fades edge-on."
+      },
+      {
+        "name": "pencil-draw",
+        "value": "320ms cubic-bezier(0.3, 0, 0.3, 1)",
+        "purpose": "Red pencil ring drawn round a choice."
+      },
+      {
+        "name": "arrow-nudge",
+        "value": "200ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Arrows slide toward their direction on hover/focus."
+      },
+      {
+        "name": "chalk-loop",
+        "value": "550ms cubic-bezier(0.55, 0.05, 0.3, 1)",
+        "purpose": "Chalk loop drawn round a slate link; second pass 200ms later."
+      },
+      {
+        "name": "tint",
+        "value": "160ms",
+        "purpose": "Row hover tints and button fills."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "desktop-min",
+        "value": "1280px"
+      }
+    ],
+    "filters": [
+      {
+        "name": "chalk",
+        "purpose": "White chalk-pencil on the cyanotype: warp 2.6, fine paper tooth."
+      },
+      {
+        "name": "chalk-board",
+        "purpose": "Chalk on slate: warp 2.2, coarse tooth, 0.7 dust blur."
+      },
+      {
+        "name": "chalk-board-fine",
+        "purpose": "The finer pencil for buttons on the slate."
+      },
+      {
+        "name": "cb-pencil",
+        "purpose": "Red pencil on bond paper: warp 1.4, fine tooth."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Printed Button",
+      "kind": "button",
+      "refersTo": "sheet-button",
+      "description": "The way on from a sheet: a solid block of spot blue with the fly arrow.",
+      "html": "<a class=\"ds-sheet-btn\" href=\"#\"><span>Follow your text through the computer</span><svg class=\"ds-sheet-btn-arrow\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/></svg></a>",
+      "css": ".ds-sheet-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:320px;padding:13px 17px;border-radius:2px;background:#1e5d71;color:#f4f5f1;font-family:'Cabinet Grotesk',sans-serif;font-size:16px;font-weight:600;line-height:1.25;text-decoration:none;transition:background-color 160ms}.ds-sheet-btn:hover{background:#154a5b}.ds-sheet-btn:focus-visible{outline:2px solid #c4412f;outline-offset:2px}.ds-sheet-btn-arrow{width:20px;height:20px;flex:none;transition:translate 200ms cubic-bezier(0.16,1,0.3,1)}.ds-sheet-btn:hover .ds-sheet-btn-arrow,.ds-sheet-btn:focus-visible .ds-sheet-btn-arrow{translate:0 2px}"
+    },
+    {
+      "name": "Parts List",
+      "kind": "custom",
+      "refersTo": "sheet-list-row",
+      "description": "A printed table: spot rules, a checkbox per row, a red pencil tick once visited.",
+      "html": "<ul class=\"ds-list\"><li><button class=\"ds-row\"><span class=\"ds-box\"><svg viewBox=\"0 0 20 20\"><path d=\"M3,12 C5,13.5 6.6,15.6 8,18.5 C10.5,11 13.8,6.2 19,1.5\"/></svg></span><span>Processor</span><svg class=\"ds-chev\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"m9 18 6-6-6-6\"/></svg></button></li><li><button class=\"ds-row\"><span class=\"ds-box\"></span><span>Graphics card</span><svg class=\"ds-chev\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"m9 18 6-6-6-6\"/></svg></button></li></ul>",
+      "css": ".ds-list{width:320px;margin:0;padding:0;list-style:none;border-top:1.5px solid #1e5d71;background:#f4f5f1}.ds-list li{border-bottom:1px solid rgb(30 93 113 / 0.38)}.ds-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:13px;width:100%;padding:8px 5px;border:0;background:transparent;color:#1f2427;font-family:'Cabinet Grotesk',sans-serif;font-size:17px;font-weight:500;text-align:left;cursor:pointer;transition:background-color 160ms}.ds-row:hover{background:rgb(30 93 113 / 0.07)}.ds-row:focus-visible{outline:2px solid #c4412f;outline-offset:2px}.ds-box{position:relative;width:15px;height:15px;border:1.5px solid #1e5d71}.ds-box svg{position:absolute;left:-8%;top:-75%;width:165%;height:165%;overflow:visible}.ds-box path{fill:none;stroke:#c4412f;stroke-width:2.2px;stroke-linecap:round;stroke-linejoin:round}.ds-chev{width:18px;height:18px;color:#1e5d71;transition:translate 200ms cubic-bezier(0.16,1,0.3,1)}.ds-row:hover .ds-chev,.ds-row:focus-visible .ds-chev{translate:3px 0}"
+    },
+    {
+      "name": "Choice Field",
+      "kind": "chip",
+      "description": "A printed one-of field; the chosen option ringed in red pencil.",
+      "html": "<div class=\"ds-field\"><span class=\"ds-label\">Read as</span><button class=\"ds-opt\" aria-pressed=\"true\">Basics<svg class=\"ds-ring\" viewBox=\"0 0 100 40\" preserveAspectRatio=\"none\"><path d=\"M8,22 C4,12 30,3 62,4 C88,5 99,12 97,21 C95,31 70,36 46,35 C20,34 4,29 6,19 C7,14 14,9 22,7\"/></svg></button><button class=\"ds-opt\" aria-pressed=\"false\">Expert</button></div>",
+      "css": ".ds-field{display:flex;align-items:center;gap:16px;width:320px;padding:6px 0;border-block:1px solid rgb(30 93 113 / 0.38);background:#f4f5f1;font-family:'Cabinet Grotesk',sans-serif}.ds-label{font-size:11px;font-weight:700;letter-spacing:0.09em;text-transform:uppercase;color:#1e5d71}.ds-opt{position:relative;padding:2px 6px;border:0;background:transparent;font:inherit;font-size:16px;font-weight:500;color:#4a5357;cursor:pointer;transition:color 160ms}.ds-opt:hover,.ds-opt[aria-pressed=true]{color:#1f2427}.ds-opt:focus-visible{outline:2px solid #c4412f;outline-offset:2px}.ds-ring{position:absolute;inset:-22% -12% -28% -14%;width:126%;height:150%;overflow:visible;pointer-events:none}.ds-ring path{fill:none;stroke:#c4412f;stroke-width:2.2px;stroke-linecap:round;vector-effect:non-scaling-stroke}"
+    },
+    {
+      "name": "Clipboard Sheet",
+      "kind": "card",
+      "description": "A bond paper sheet on the stack: printed title, spot note, shadow to the bottom right.",
+      "html": "<div class=\"ds-sheet\"><h2 class=\"ds-sheet-title\">Pick a part</h2><p class=\"ds-sheet-note\">Click a part on the computer or pick it from the list.</p></div>",
+      "css": ".ds-sheet{width:300px;padding:28px 24px 24px;background:#f4f5f1;color:#1f2427;box-shadow:0.5px 1.2px 2.4px rgb(28 16 6 / 0.26),0 0 0 0.5px rgb(28 16 6 / 0.08);font-family:'Cabinet Grotesk',sans-serif;font-size:15px;line-height:1.42}.ds-sheet-title{margin:0;font-family:'Outfit Variable','Outfit',sans-serif;font-size:30px;font-weight:600;line-height:1.08;letter-spacing:-0.01em}.ds-sheet-note{margin:9px 0 0;font-size:14px;color:#1e5d71}"
+    },
+    {
+      "name": "Chalk Button",
+      "kind": "button",
+      "description": "A button written in chalk on the cyanotype: hand word, double-pass box, coral arrow.",
+      "html": "<div class=\"ds-cyan\"><a class=\"ds-chalk-btn\" href=\"#\">See what's inside<svg class=\"ds-chalk-arrow\" viewBox=\"0 0 10 15\"><path d=\"M5 1 V13 M1.5 9.5 L5 13.5 L8.5 9.5\"/></svg></a></div>",
+      "css": ".ds-cyan{padding:32px;background:#1e5d71}.ds-chalk-btn{display:inline-flex;align-items:center;gap:0.5em;padding:0.42em 0.8em 0.5em 0.9em;font-family:'Architects Daughter',cursive;font-size:24px;letter-spacing:0.02em;color:rgb(244 251 252 / 0.97);text-decoration:none;border:1.5px solid rgb(236 246 250 / 0.8);border-radius:3px 6px 4px 5px;transition:background-color 0.25s cubic-bezier(0.25,1,0.5,1),border-color 0.2s}.ds-chalk-btn:hover,.ds-chalk-btn:focus-visible{border-color:rgb(244 251 252 / 0.97);background:rgb(244 251 252 / 0.14);outline:none}.ds-chalk-arrow{width:0.62em;height:0.93em;overflow:visible;transition:transform 0.3s cubic-bezier(0.25,1,0.5,1)}.ds-chalk-arrow path{fill:none;stroke:rgb(255 132 108 / 0.92);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.ds-chalk-btn:hover .ds-chalk-arrow,.ds-chalk-btn:focus-visible .ds-chalk-arrow{transform:translateY(0.14em)}"
+    },
+    {
+      "name": "Chrome Zoom Button",
+      "kind": "button",
+      "refersTo": "chrome-zoom-button",
+      "description": "Glass chrome control floating over the scene.",
+      "html": "<div class=\"ds-matbg\"><button class=\"ds-glass-btn\" aria-label=\"Zoom in\"><svg viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg></button></div>",
+      "css": ".ds-matbg{padding:24px;background:#285a46}.ds-glass-btn{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;border-radius:15px;color:#ececef;background:rgb(19 19 22 / 0.62);-webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2);box-shadow:inset 0 1px 0 rgb(255 255 255 / 0.09),inset 0 0 0 1px rgb(255 255 255 / 0.05),0 20px 52px -25px rgb(0 0 0 / 0.7);cursor:pointer;transition:color 150ms}.ds-glass-btn:hover{color:#7fa592}.ds-glass-btn:focus-visible{outline:2px solid #7fa592;outline-offset:2px}"
+    },
+    {
+      "name": "Map Pill",
+      "kind": "nav",
+      "refersTo": "chrome-nav-current",
+      "description": "Glass nav panel top right; the current window is a bright tile with a lamp glow.",
+      "html": "<div class=\"ds-matbg2\"><nav class=\"ds-pill\"><a class=\"ds-tile ds-here\" href=\"#\">Explore</a><a class=\"ds-tile\" href=\"#\">Start</a></nav></div>",
+      "css": ".ds-matbg2{padding:24px;background:#285a46}.ds-pill{display:flex;flex-direction:column;gap:6px;width:140px;padding:12px;border-radius:22px;background:rgb(19 19 22 / 0.62);-webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2);box-shadow:inset 0 1px 0 rgb(255 255 255 / 0.09),0 20px 52px -25px rgb(0 0 0 / 0.7)}.ds-tile{display:flex;align-items:center;justify-content:center;height:30px;border-radius:7px;background:#1a1a1f;color:#ececef;font-family:'Cabinet Grotesk',sans-serif;font-size:14px;font-weight:700;text-decoration:none;transition:color 150ms}.ds-tile:hover{color:#fafafa}.ds-tile:focus-visible{outline:2px solid #7fa592;outline-offset:2px}.ds-here{background:#fafafa;color:#09090b;box-shadow:0 0 10px rgb(201 218 242 / 0.55)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Camera Over the Worktable",
+    "overview": "The landing is a table seen from above. A green self-healing cutting mat fills the world, and every window is a real object lying on it: a cyanotype blueprint sheet (Start), a school slate with props (What's inside), and the 3D PC beside a clipboard holding a build sheet (Explore). The camera flies between fixed points on that table; it never scrolls a page. Each object is a still baked in a render lab under one shared studio light, and the live parts (text, links, marks, the 3D model) are HTML and SVG laid exactly over the still's flat writing area, sized in container units so they scale with the object.\n\nTwo hands write on the table. The printer sets reading text in black type and prints rules, boxes and labels in one spot ink, the blueprints' cyanotype blue. The pencil adds marks: white chalk-pencil on the dark surfaces, red pencil on white paper. Hand marks go through SVG filters that warp the stroke and break it on the surface's tooth, so they never read as vector lines.\n\nAbove the table floats a second, older layer: the app chrome (the map pill top right, the zoom buttons, the scroll hint). It is dark frosted glass from the earlier \"PCB\" system and is not part of the table. It is recorded here as it ships.",
+    "keyCharacteristics": [
+      "One key light from the top left; every baked and CSS shadow falls to the bottom right.",
+      "Objects are baked stills; content is live HTML/SVG on top, positioned from the bake's JSON metadata.",
+      "Cyanotype blue (#1e5d71) is the shared spot colour across sheet, slate props and clipboard.",
+      "Red pencil is the hand's colour; on the clipboard it is only the visitor's marks.",
+      "Chalk and pencil are SVG turbulence filters, not fonts or images.",
+      "Sizes inside an object are in `cqw`/`cqh` of that object, with px floors only for legibility."
+    ],
+    "rules": [
+      {
+        "name": "The One Spot Ink Rule",
+        "body": "A printed object uses black for content and the cyanotype blue for everything the form prints. No second printed colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Red Is the Hand Rule",
+        "body": "Red is never printed. It appears only as pencil strokes through a pencil filter; on paper it is the visitor's own marks.",
+        "section": "colors"
+      },
+      {
+        "name": "The Printed or Written Rule",
+        "body": "On a printed object, reading text is type and the hand appears only as marks. On a chalk surface everything is written in the hand face, filtered.",
+        "section": "typography"
+      },
+      {
+        "name": "The Legibility Floor Rule",
+        "body": "Container-unit sizes take a px floor where they would fall below reading size (`max(12px, 3.5cqw)`, `max(16px, 1.55cqw)`).",
+        "section": "typography"
+      },
+      {
+        "name": "The Scale With the Object Rule",
+        "body": "Anything inside an object is sized in that object's container units, so it scales with the still and stays registered to it.",
+        "section": "layout"
+      },
+      {
+        "name": "The One Key Light Rule",
+        "body": "Light comes from the top left. Every shadow on the table falls right and down; anything lifted is paler and casts further.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Baked Object, Live Surface Rule",
+        "body": "The object and its shadow are rendered once in the lab under the shared light; the page never fakes the object in CSS, and never bakes live content into the still.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** bake every new table object in the render lab with the shared key light (#fff3e2 at -900, 820, -520) and export its writing area as normalised JSON for the page to lay content on.",
+      "**Do** size everything inside an object in its container units, with a px floor where text would drop below reading size.",
+      "**Do** print forms in the cyanotype spot blue and set content in print ink (#1f2427).",
+      "**Do** draw the visitor's marks on paper in red pencil (#c4412f) through the pencil filter, and lift red to coral on dark surfaces.",
+      "**Do** render chalk and pencil with the turbulence filters (`#chalk`, `#chalk-board`, `#chalk-board-fine`, `#cb-pencil`) rather than textured images or brush fonts on printed type.",
+      "**Do** cast live shadows to the bottom right, larger and fainter as an object lifts toward the light."
+    ],
+    "donts": [
+      "**Don't** build a table object out of frosted glass; glass is the chrome layer only.",
+      "**Don't** add a second printed colour to a sheet, or print in red.",
+      "**Don't** set reading text in the hand face on a printed object.",
+      "**Don't** fake a baked object's body or its mat shadow in CSS.",
+      "**Don't** size type or rules inside an object in fixed px except as a legibility floor."
+    ]
+  }
+}
