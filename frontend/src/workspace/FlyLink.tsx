@@ -128,6 +128,9 @@ export function useEnterToFly(ref: RefObject<HTMLElement>, to: string) {
       // Not while typing somewhere, and not while this window is off-screen or in flight.
       const t = e.target as HTMLElement | null;
       if (!el || el.closest('[inert]') || t?.closest('input, textarea, select, [contenteditable]')) return;
+      // Another focused link or button takes its own Enter.
+      const own = t?.closest('a, button');
+      if (own && own !== el) return;
       e.preventDefault(); // we navigate ourselves, after the press is visible
       setPressed(true);
       timer = window.setTimeout(() => navigate(to), 140);

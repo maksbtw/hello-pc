@@ -241,8 +241,16 @@ function DecalShape({ kind }: { kind: DecalKind }) {
   }
 }
 
+// Cells where a sheet or a slate lies over most of the mat: objects there would poke out from under it.
+const COVERED = new Set(
+  POINTS.filter((p) => p.path === '/start' || p.path === '/about').map((p) => p.pos.join(',')),
+);
+
 function CellMess({ x, y }: { x: number; y: number }) {
-  const decals = useMemo(() => decalsForCell(x, y), [x, y]);
+  const decals = useMemo(() => {
+    const all = decalsForCell(x, y);
+    return COVERED.has(`${x},${y}`) ? all.filter((d) => isSurface(d.kind)) : all;
+  }, [x, y]);
   return (
     <div className="ws-mess" style={cellStyle([x, y])} aria-hidden>
       {decals.map((d, i) => (

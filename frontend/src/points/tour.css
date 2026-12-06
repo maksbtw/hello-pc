@@ -1,0 +1,223 @@
+/* Landing window 2: the slate (Tour.tsx) and what's chalked on it. Sizes scale with the board (cqw). */
+
+.slate {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sl-img {
+  position: absolute;
+  max-width: none;
+  user-select: none;
+}
+/* the writing area, turned with the board */
+.sl-content {
+  position: absolute;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.2cqw 1.6cqw;
+  font-family: 'Architects Daughter', cursive;
+  letter-spacing: 0.02em;
+  color: rgb(242 245 243 / 0.92);
+  --coral: rgb(244 150 126 / 0.95);
+}
+
+.sl-title {
+  position: relative;
+  margin: 0 0 0 0.6cqw;
+  font-size: 4.4cqw;
+  font-weight: 400;
+  line-height: 1.05;
+  transform: rotate(-1.2deg);
+  filter: url(#chalk-board);
+}
+/* one chalk stroke under the title */
+.sl-underline {
+  position: absolute;
+  left: -2%;
+  bottom: -0.5em;
+  width: 104%;
+  height: 0.42em;
+  overflow: visible;
+}
+.sl-underline path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.sl-sections {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4cqw;
+  width: 100%;
+  margin: 5cqw 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* chalked by hand, not set on a grid: each section a little off its neighbours */
+.sl-section:nth-child(1) {
+  transform: rotate(-1.4deg);
+}
+.sl-section:nth-child(2) {
+  transform: translate(1.2cqw, -1.8cqw) rotate(1.1deg);
+}
+.sl-section:nth-child(3) {
+  transform: translate(0.4cqw, 1.4cqw) rotate(-0.7deg) scale(0.95);
+}
+.sl-link {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: inherit;
+  text-decoration: none;
+  pointer-events: auto;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.sl-link[data-soon] {
+  pointer-events: none;
+}
+.sl-picbox {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 22cqw;
+}
+.sl-pic {
+  display: block;
+  width: 100%;
+  height: 88%;
+  overflow: visible;
+  filter: url(#chalk-board);
+}
+.sl-ink {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.sl-ink path {
+  vector-effect: non-scaling-stroke;
+}
+.sl-ink rect,
+.sl-ink text {
+  fill: currentColor;
+  stroke: none;
+}
+.sl-coral {
+  fill: none;
+  stroke: var(--coral);
+  stroke-width: 3.4px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sl-coral path {
+  vector-effect: non-scaling-stroke;
+}
+.sl-coral text {
+  fill: var(--coral);
+  stroke: none;
+}
+.sl-key {
+  font-size: 30px;
+}
+.sl-bits {
+  font-size: 34px;
+  letter-spacing: 0.04em;
+}
+.sl-note {
+  font-size: 26px;
+}
+
+.sl-name {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  margin-top: 1.6cqw;
+  font-size: 2.6cqw;
+  line-height: 1;
+  filter: url(#chalk-board);
+}
+.sl-soon {
+  font-size: 0.62em;
+  color: var(--coral);
+  transform: rotate(-6deg);
+}
+.sl-text {
+  max-width: 25cqw;
+  margin-top: 0.9cqw;
+  font-size: max(16px, 1.55cqw);
+  line-height: 1.35;
+  color: rgb(236 242 240 / 0.8);
+  filter: url(#chalk-board);
+}
+
+/* hover or focus: a chalk loop goes round the drawing, and back the way it came on leave */
+.sl-loop {
+  position: absolute;
+  inset: -8% -9% -4%;
+  width: 118%;
+  height: 112%;
+  overflow: visible;
+  filter: url(#chalk-board);
+}
+.sl-loop path {
+  fill: none;
+  stroke: rgb(242 245 243 / 0.85);
+  stroke-width: 1.1; /* user units: about 3px at the loop's size */
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 0.45s cubic-bezier(0.55, 0.05, 0.3, 1),
+    opacity 0s linear 0.45s;
+}
+.sl-loop path + path {
+  stroke-width: 0.7;
+  stroke: rgb(242 245 243 / 0.55);
+}
+.sl-link:hover .sl-loop path,
+.sl-link:focus-visible .sl-loop path {
+  opacity: 1;
+  stroke-dashoffset: 0;
+  transition:
+    stroke-dashoffset 0.55s cubic-bezier(0.55, 0.05, 0.3, 1),
+    opacity 0s;
+}
+/* the second pass follows the first */
+.sl-link:hover .sl-loop path + path,
+.sl-link:focus-visible .sl-loop path + path {
+  transition:
+    stroke-dashoffset 0.5s cubic-bezier(0.55, 0.05, 0.3, 1) 0.2s,
+    opacity 0s 0.2s;
+}
+.sl-link:hover .sl-name,
+.sl-link:focus-visible .sl-name {
+  color: rgb(250 252 251);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sl-loop path,
+  .sl-link:hover .sl-loop path,
+  .sl-link:focus-visible .sl-loop path {
+    transition: opacity 0.15s;
+  }
+}
+
+/* the way down: the hero's button, in its finer chalk so the hover shade stays a light wash */
+.sl-content .paper-link {
+  margin-top: auto;
+  font-size: 2.2cqw;
+  filter: url(#chalk-board-fine);
+}
+.sl-content .paper-link .pl-arrow path {
+  stroke: var(--coral);
+}
+
