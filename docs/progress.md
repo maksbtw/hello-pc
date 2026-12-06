@@ -5,6 +5,7 @@ Aktualizacja: 2026-12-06 (Max)
 ## 2026-12-06
 
 7. Tekstury dla pozostałych modeli: płyty główne ATX / microATX / Mini-ITX (ścieżki, przelotki, opisy złączy, tył płyty), RAM w złożonym PC, zasilacz (tabliczka znamionowa, kratka), chłodzenie (pokrywa, końcówki heat pipe), obudowa (tacka z przepustami, filtr), HDD (elektronika, talerz, etykieta) i monitor IPS. Na stronie zostaje jeden monitor: usunięty typ OLED (karta na /monitor, warianty w catalog.json, model i wpis w manifeście). Wymiary części złożenia bez zmian; cały PC ok. 1,35 MB. (Max)
+8. /app jako stół z góry (decisions.md #4): komputer leży na macie, jedno stałe światło z lewej u góry z prawdziwymi cieniami (nie obracają się z obudową), kliknięta część podświetla się na miejscu, panel daje krótki opis i przejście do punktu części; bez wariantów na macie i bez lampy u góry. Kierunki widoku w podglądach komponentów w `src/three/stage.ts`; poprawiony widok płyty ATX i SSD SATA (etykieta nie jest już do góry nogami). (Max)
 
 ## 2026-12-05
 

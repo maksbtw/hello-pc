@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import ExploreScene, { zoomExplore } from '../three/ExploreScene';
 import PartPanel from '../explore/PartPanel';
-import Lamp from '../explore/Lamp';
 
 /**
  * Window 3 [0, -2]: the ready 3D PC (scene) + side panel. Loaded lazily (see points.tsx)
@@ -32,8 +31,6 @@ export default function ExplorePoint() {
       {/* The canvas ends before the panel (360px + 188px for the HUD column + 16px gap), so the model is
           centered in the visible area, not under the panel. */}
       <div ref={sceneRef} className="absolute inset-y-0 left-0 right-[564px]">
-        {/* Scene lamp: behind the transparent canvas, lights the model. */}
-        <Lamp />
         <ExploreScene />
         <div className="absolute bottom-4 left-4 flex flex-col gap-1.5">
           <ZoomButton label="Zoom in" onClick={() => zoomExplore(0.8)}>

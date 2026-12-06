@@ -4,15 +4,15 @@ import { useAppStore } from '../store/useAppStore';
 import { parts } from '../data/parts';
 import type { PartName } from '../data/parts';
 import type { Level } from '../types/api';
-import { ASSEMBLY_PARTS, getCachedCatalog, getVariantModels } from '../three/catalog';
+import { ASSEMBLY_PARTS } from '../three/catalog';
+import { useListHover } from './listHover';
 import FlyLink from '../workspace/FlyLink';
 import { MAIN_JOURNEY_PATH, PART_POINT } from '../workspace/partPoints';
 
 /**
-  * Explore side panel (Max). Reads selectedPart from the store and shows the part's
-  * description at the noob/expert level. For parts with 3D variants (CPU, GPU, RAM,
-  * drive, board) there are variant chips too: a click highlights the model in the row and
-  * shows its description + facts + parameters. "Ask about this part" is the AI slot (Anton).
+ * Explore side panel (Max). Reads selectedPart from the store and shows a short description
+ * of the part (noob/expert level) next to the PC, where the part stays highlighted. Its
+ * types and the 3D model to turn live on the part's own point: the panel leads there.
  */
 
 const LEVELS: { id: Level; label: string }[] = [
@@ -30,7 +30,9 @@ function LevelSwitch() {
           key={l.id}
           onClick={() => setLevel(l.id)}
           className={`flex-1 rounded-md px-3 py-1.5 font-ui text-xs transition-colors ${
-            level === l.id ? 'bg-accent font-medium text-accent-on shadow-edge' : 'text-text-muted hover:text-text'
+            level === l.id
+              ? 'bg-accent font-medium text-accent-on shadow-edge'
+              : 'text-text-muted hover:text-text'
           }`}
         >
           {l.label}
@@ -51,12 +53,15 @@ function SectionTitle({ children }: { children: ReactNode }) {
  */
 function IdlePanel() {
   const setSelectedPart = useAppStore((s) => s.setSelectedPart);
+  const setHovered = useListHover((s) => s.set);
+  // Leaving the list (it unmounts when a part opens) must not leave a part lit.
+  useEffect(() => () => setHovered(null), [setHovered]);
   return (
     <div className="flex h-full flex-col">
       <h2 className="font-heading text-2xl text-text">Pick a part</h2>
       <p className="mt-2 font-ui text-sm leading-relaxed text-text-muted">
-        Click a part on the model or pick it from the list. Drag to rotate the scene; pinch or
-        use + / − to zoom.
+        Click a part on the computer or pick it from the list. Drag to turn the computer on the
+        table; pinch or use + / − to zoom.
       </p>
       <ul className="mt-6 border-b border-border" aria-label="Computer parts">
         {ASSEMBLY_PARTS.map((part) => (
@@ -65,6 +70,10 @@ function IdlePanel() {
               type="button"
               data-part-button={part}
               onClick={() => setSelectedPart(part)}
+              onPointerEnter={() => setHovered(part)}
+              onPointerLeave={() => setHovered(null)}
+              onFocus={() => setHovered(part)}
+              onBlur={() => setHovered(null)}
               className="group flex w-full items-center justify-between gap-3 rounded-md px-2 py-2.5 text-left font-ui text-base text-text transition-colors hover:bg-surface/60 hover:text-text-bright"
             >
               <span>{parts[part].title}</span>
@@ -88,23 +97,9 @@ function IdlePanel() {
 
 function SelectedPanel({ part }: { part: PartName }) {
   const level = useAppStore((s) => s.level);
-  const focusedVariant = useAppStore((s) => s.focusedVariant);
-  const setFocusedVariant = useAppStore((s) => s.setFocusedVariant);
   const setSelectedPart = useAppStore((s) => s.setSelectedPart);
-
-  const data = getCachedCatalog();
-  const variantModels = data ? getVariantModels(data, part) : [];
-  const hasVariantRow = variantModels.length >= 2;
-
-  // With no explicit choice, the first variant is highlighted by default.
-  const focusId = focusedVariant ?? variantModels[0]?.id ?? null;
-  const activeType = hasVariantRow
-    ? parts[part].types.find((t) => t.id === focusId)
-    : undefined;
-
-  const description = activeType ? activeType.description[level] : parts[part].description[level];
-  const facts = activeType ? activeType.facts : parts[part].facts;
-  const parameters = activeType?.parameters ?? null;
+  const description = parts[part].description[level];
+  const facts = parts[part].facts;
 
   // Opening a part moves focus to its title, so keyboard and screen-reader users land in
   // the new content. Closing puts focus back on that part in the list.
@@ -145,33 +140,7 @@ function SelectedPanel({ part }: { part: PartName }) {
       <div className="flex-1 space-y-5 overflow-y-auto p-6">
         <LevelSwitch />
 
-        {hasVariantRow && (
-          <section>
-            <SectionTitle>Variants</SectionTitle>
-            <div className="flex flex-wrap gap-2">
-              {variantModels.map((v) => (
-                <button
-                  key={v.id}
-                  onClick={() => setFocusedVariant(v.id)}
-                  className={`rounded-md border px-3 py-1.5 font-ui text-xs transition-colors ${
-                    v.id === focusId
-                      ? 'border-accent-ink/40 bg-accent font-medium text-accent-on'
-                      : 'border-border text-text-muted hover:text-text'
-                  }`}
-                >
-                  {v.label}
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
-
-        <section>
-          {activeType && (
-            <p className="mb-1 font-heading text-base text-text">{activeType.name}</p>
-          )}
-          <p className="font-ui text-sm leading-relaxed text-text">{description}</p>
-        </section>
+        <p className="font-ui text-sm leading-relaxed text-text">{description}</p>
 
         <section>
           <SectionTitle>In short</SectionTitle>
@@ -184,27 +153,15 @@ function SelectedPanel({ part }: { part: PartName }) {
             ))}
           </ul>
         </section>
-
-        {parameters && Object.keys(parameters).length > 0 && (
-          <section>
-            <SectionTitle>Parameters</SectionTitle>
-            <dl className="space-y-1.5">
-              {Object.entries(parameters).map(([k, v]) => (
-                <div key={k} className="flex gap-3 font-ui text-sm">
-                  <dt className="w-32 flex-none text-text-dim">{k}</dt>
-                  <dd className="text-text-muted">{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        )}
-
       </div>
 
       {/* Way out of the panel: the part's own point (README: Entering a part from the 3D
           model). Parts without a point of their own have no way out here. */}
       {PART_POINT[part] && (
         <footer className="border-t border-border p-4">
+          <p className="mb-3 font-ui text-sm text-text-muted">
+            Its types up close, in 3D you can turn.
+          </p>
           <FlyLink to={PART_POINT[part]} className="w-full">
             Go to component
           </FlyLink>

@@ -68,10 +68,6 @@ export interface CatalogData {
   inspectByFile: Map<string, InspectInfo>; // pivot/bounds by file name
 }
 
-// Variant row layout: along Z (the camera looks along -X, so Z = screen horizontal).
-const ROW_GAP = 0.05;
-const ROW_Y = 0.2;
-
 /** The 8 clickable parts of the assembled PC, ordered "outside in". */
 export const ASSEMBLY_PARTS: PartName[] = [
   'Case',
@@ -198,28 +194,4 @@ export function boundsCenter(a: AssemblyAsset): Vec3 {
 /** Bounding-box size: to choose the camera distance. */
 export function boundsSize(a: AssemblyAsset): Vec3 {
   return sizeOf(a.bounds_gltf);
-}
-
-/** Variant row layout along Z. null = the part has <2 variant models. */
-export interface RowLayout {
-  models: VariantModel[];
-  positionsZ: number[]; // Z position of each variant's center
-  rowDepth: number; // the row's extent along Z
-  maxHeight: number; // the tallest model (Y), for framing
-  y: number; // row height
-}
-
-export function variantRowLayout(data: CatalogData, part: PartName): RowLayout | null {
-  const models = getVariantModels(data, part);
-  if (models.length < 2) return null;
-  const foot = models.map((m) => {
-    const s = sizeOf(m.bounds);
-    return Math.max(s[0], s[2]); // footprint on the floor plane
-  });
-  const spacing = Math.max(...foot) + ROW_GAP;
-  const n = models.length;
-  const positionsZ = models.map((_, i) => (i - (n - 1) / 2) * spacing);
-  const rowDepth = (n - 1) * spacing + Math.max(...foot);
-  const maxHeight = Math.max(...models.map((m) => sizeOf(m.bounds)[1]));
-  return { models, positionsZ, rowDepth, maxHeight, y: ROW_Y };
 }

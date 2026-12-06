@@ -9,27 +9,10 @@ import { centerOf, getVariantModels, modelUrl, sizeOf, useCatalog } from './cata
 import type { VariantModel } from './catalog';
 import type { PartName } from '../data/parts';
 import StudioLighting from './StudioLighting';
+import { viewDirection } from './stage';
 
 const FOV = 30;
 
-type Vec3 = [number, number, number];
-
-// Starting view direction (from the model toward the camera), by file. Assembly parts keep
-// their place in the case: the CPU and the M.2 SSD stand on the vertical motherboard and
-// face +X (the open side of the case). Parts that lie flat are seen more from above.
-const VIEW: Record<string, Vec3> = {
-  'cpu.glb': [1, 0.45, 0.5],
-  'ssd.glb': [1, 0.45, 0.5],
-  'cpu-mobile.glb': [0.35, 1, 0.55],
-  'cpu-server.glb': [0.35, 1, 0.55],
-  'gpu-integrated.glb': [0.35, 1, 0.55],
-  // Lies flat, fans down, long along Z: seen from the shroud side (+X) and below, so the
-  // fans show and the length runs across the view.
-  'gpu.glb': [0.85, -0.6, 0.3],
-  // Screens face -Z.
-  'monitor-ips.glb': [0.55, 0.2, -1],
-};
-const DEFAULT_VIEW: Vec3 = [0.75, 0.45, 1];
 // Share of the view the model may fill.
 const FILL = 0.86;
 
@@ -54,7 +37,7 @@ function Fit({ model }: { model: VariantModel }) {
   const { width, height } = useThree((s) => s.size);
   const invalidate = useThree((s) => s.invalidate);
   useLayoutEffect(() => {
-    const dir = new THREE.Vector3(...(VIEW[model.file] ?? DEFAULT_VIEW)).normalize();
+    const dir = viewDirection(model.file);
     const right = new THREE.Vector3(0, 1, 0).cross(dir).normalize();
     const up = dir.clone().cross(right);
     const tanV = Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * FILL;
